@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import net.bradball.teetimecaddie.core.analytics.AnalyticsEvent
 import net.bradball.teetimecaddie.core.analytics.EventManager
+import net.bradball.teetimecaddie.core.analytics.LoggableExceptionTypes
 import net.bradball.teetimecaddie.core.models.Player
 import net.bradball.teetimecaddie.core.models.TtcResult
 import net.bradball.teetimecaddie.core.models.map
@@ -57,6 +59,10 @@ class SessionManager internal constructor(
      * process. Its initial value is available synchronously from [StateFlow.value]:
      * [SessionState.Loading] when Firebase has a persisted user still to restore, otherwise
      * [SessionState.SignedOut].
+     *
+     * Never fails. When the signed-in player's profile can't be read, the error is logged and the
+     * session keeps its last state, still following the next sign-in or sign-out; profile changes
+     * stop arriving until then.
      */
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     val sessionState: StateFlow<SessionState> = authRepository.authChanges
@@ -67,6 +73,20 @@ class SessionManager internal constructor(
                 playerRepository.playerFlow(user.id).map { player ->
                     player?.let { SessionState.SignedIn(it) }
                         ?: SessionState.ProfileIncomplete(user.id, user.email)
+                }.catch { ex ->
+                    // Emitting nothing ends only this inner flow: the session keeps its last state
+                    // and still follows the next sign-in or sign-out. A failed read is never
+                    // ProfileIncomplete, which would send a signed-in player to the profile step.
+                    // TODO(TTC-199): an error before the first profile leaves the session on Loading.
+
+                    // Firestore can report the listener's permission error before the sign-out
+                    // reaches this flow. A failure for a user who has already left is expected,
+                    // so only one for the user still signed in is logged.
+                    if (authRepository.currentUser?.id == user.id) {
+                        eventManager.logException(
+                            ex, LoggableExceptionTypes.PLAYERS, hashMapOf("action" to "observe_player")
+                        )
+                    }
                 }
             }
         }

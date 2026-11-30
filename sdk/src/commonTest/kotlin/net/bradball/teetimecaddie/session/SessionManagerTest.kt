@@ -124,6 +124,58 @@ class SessionManagerTest {
         assertIs<SessionState.SignedIn>(session.sessionState.value)
     }
 
+    // A profile that can't be read must not crash the app. An error escaping the shared session
+    // flow fails it in the background scope, which runTest reports as a test failure.
+    @Test
+    fun sessionState_keepsTheLastStateWhenTheProfileStreamFails() = runTest {
+        val players = FakePlayerRepository(dana)
+        val session = manager(FakeAuthRepository(AuthUser(dana.id, dana.email)), players)
+        backgroundScope.launch { session.sessionState.collect {} }
+        runCurrent()
+
+        players.profileFailure.value = readFailure()
+        runCurrent()
+
+        assertEquals(SessionState.SignedIn(dana), session.sessionState.value)
+    }
+
+    @Test
+    fun sessionState_followsSignOutAndSignInAfterAProfileStreamFailure() = runTest {
+        val auth = FakeAuthRepository(AuthUser(dana.id, dana.email))
+        val players = FakePlayerRepository(dana)
+        val session = manager(auth, players)
+        backgroundScope.launch { session.sessionState.collect {} }
+        runCurrent()
+        players.profileFailure.value = readFailure()
+        runCurrent()
+        players.profileFailure.value = null
+
+        session.signOut()
+        runCurrent()
+        assertEquals(SessionState.SignedOut, session.sessionState.value)
+
+        auth.signInResult = TtcResult.Success(AuthUser(dana.id, dana.email))
+        session.signIn(dana.email, "fairway")
+        runCurrent()
+        assertEquals(SessionState.SignedIn(dana), session.sessionState.value)
+    }
+
+    // The TTC-127 rule again: a read that failed is not a missing profile, so it must not send a
+    // signed-in player to the profile step.
+    @Test
+    fun sessionState_isNeverProfileIncompleteWhenTheProfileStreamFails() = runTest {
+        val players = FakePlayerRepository().apply { profileReachable.value = false }
+        val session = manager(FakeAuthRepository(AuthUser("user-1", "new@golf.app")), players)
+        backgroundScope.launch { session.sessionState.collect {} }
+        runCurrent()
+
+        players.profileFailure.value = readFailure()
+        players.profileReachable.value = true
+        runCurrent()
+
+        assertEquals(SessionState.Loading, session.sessionState.value)
+    }
+
     // ── signIn ──────────────────────────────────────────────────────────────────
 
     @Test
