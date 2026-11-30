@@ -21,7 +21,9 @@ import net.bradball.teetimecaddie.core.models.TtcResult
  * Takes player ids as parameters and knows nothing about who is signed in — that is
  * `SessionManager`'s concern.
  *
- * **Nothing here throws.** Failures come back as [TtcResult.Failure] carrying a [PlayerException].
+ * **Nothing here throws** except the [playerFlow] flow, which fails when the profile can't be read.
+ * Every other failure comes back as [TtcResult.Failure] or [TtcLookup.Failure] carrying a
+ * [PlayerException].
  */
 interface PlayerRepository {
 
@@ -31,6 +33,10 @@ interface PlayerRepository {
      * Emits null only when the server confirms no profile exists. While the profile can't be read
      * — offline, with nothing cached — it emits nothing rather than null, so a null is always safe
      * to act on as "this person has no profile yet".
+     *
+     * The flow fails with the read error when the profile can't be read at all — permission is
+     * denied, or the stored profile can't be decoded. That is different from being offline, which
+     * only delays emissions. Collectors that must outlive such an error should catch it.
      *
      * @param playerId The id of the player to observe.
      */

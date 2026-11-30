@@ -87,6 +87,13 @@ class FakePlayerRepository(
      */
     val profileReachable = MutableStateFlow(true)
 
+    /**
+     * When set, [playerFlow] fails with it, as the real one does when the profile can't be read at
+     * all (permission denied, an undecodable document). Setting it fails any flow already being
+     * collected; clear it before the next collection to read the profile again.
+     */
+    val profileFailure = MutableStateFlow<Throwable?>(null)
+
     /** When set, every read fails with it — used to prove a failed read is not read as "absent". */
     var readFailure: TeeTimeCaddieException? = null
 
@@ -104,7 +111,10 @@ class FakePlayerRepository(
         private set
 
     override fun playerFlow(playerId: String): Flow<Player?> =
-        combine(store, profileReachable) { players, reachable -> reachable to players[playerId] }
+        combine(store, profileReachable, profileFailure) { players, reachable, failure ->
+            if (failure != null) throw failure
+            reachable to players[playerId]
+        }
             .filter { (reachable, _) -> reachable }
             .map { (_, player) -> player }
             .onStart { playerFlowSubscriptions++ }
