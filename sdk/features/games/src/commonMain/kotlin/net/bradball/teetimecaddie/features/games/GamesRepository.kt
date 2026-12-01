@@ -16,6 +16,7 @@ import net.bradbal.teetimecaddie.core.storage.documents.GameDocument
 import net.bradball.teetimecaddie.core.analytics.AnalyticsEvent
 import net.bradball.teetimecaddie.core.analytics.EventManager
 import net.bradball.teetimecaddie.core.analytics.LoggableExceptionTypes
+import net.bradball.teetimecaddie.core.extensions.isValidPhoneNumber
 import net.bradball.teetimecaddie.core.extensions.toPhoneDigits
 import net.bradball.teetimecaddie.core.models.Game
 import net.bradball.teetimecaddie.core.models.GameInvitee
@@ -57,8 +58,8 @@ interface GamesRepository {
      * @param invitees The people to invite, in the order they were added. May outnumber the slots.
      * @return The published game, carrying the stored course spelling. [GameErrors.NO_COURSE] for
      *   a blank course, [GameErrors.INVALID_SLOTS] for an out-of-range slot count and
-     *   [GameErrors.INVALID_INVITEE] for an invitee without a name or a usable number, all reported
-     *   without writing anything.
+     *   [GameErrors.INVALID_INVITEE] for an invitee without a name or a complete US phone number,
+     *   all reported without writing anything.
      */
     suspend fun publishGame(
         organizer: Player,
@@ -141,9 +142,6 @@ interface GamesRepository {
 /** The most players a tee time can hold. */
 const val MAX_TEE_TIME_SLOTS = 4
 
-// The digit counts the `players` and `games` rules accept for a stored phone number.
-internal val STORED_PHONE_LENGTHS = 10..15
-
 /**
  * The [GamesRepository] the apps use. It also logs:
  * - [AnalyticsEvent.PublishGame] each time a game is published.
@@ -175,7 +173,7 @@ class GamesRepositoryImpl(
             return TtcResult.Failure(GameException(GameErrors.INVALID_SLOTS))
         }
         val cleanInvitees = invitees.map { it.name.trim() to it.phone.toPhoneDigits() }
-        if (cleanInvitees.any { (name, phone) -> name.isEmpty() || phone.length !in STORED_PHONE_LENGTHS }) {
+        if (cleanInvitees.any { (name, phone) -> name.isEmpty() || !phone.isValidPhoneNumber }) {
             return TtcResult.Failure(GameException(GameErrors.INVALID_INVITEE))
         }
         val gameInvitees = when (val classified = classify(organizer, cleanInvitees)) {

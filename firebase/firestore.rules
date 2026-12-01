@@ -9,7 +9,7 @@ rules_version = '2';
 // Fields:
 //   - name: string (required, non-empty) - display name
 //   - email: string (required, equals the auth token's email, immutable)
-//   - phone: string (required, digits only, 10-15) - matched against invitations
+//   - phone: string (required, a US number as its 10 digits) - matched against invitations
 //   - photoUrl: string (optional) - avatar download URL
 //
 // Collection: courses
@@ -39,8 +39,8 @@ rules_version = '2';
 //               or the one they were invited by. Identifies a seat that has no playerId.
 //   - playerIds: list of strings (required) - everyone holding a slot; drives reads
 //   - invitedPhones: list of strings (required, may be empty, <= 50, no repeats) - the phone
-//       number each invitee was invited by (digits only, 10-15), for the array-contains query that
-//       finds a number's invitations. Written once, at publish.
+//       number each invitee was invited by (a US number as its 10 digits), for the array-contains
+//       query that finds a number's invitations. Written once, at publish.
 //   - createdAt: timestamp (required, the server's time at creation)
 //
 // Subcollection: games/{gameId}/invitees
@@ -139,7 +139,7 @@ service cloud.firestore {
         && phones.size() <= 50
         && phones.toSet().size() == phones.size()
         && (phones.size() == 0 || (
-          phones.join(',').matches('^[0-9]{10,15}(,[0-9]{10,15})*$')
+          phones.join(',').matches('^[0-9]{10}(,[0-9]{10})*$')
           && existsAfter(inviteePath(gameId, phones[0]))
         ));
     }
@@ -344,12 +344,12 @@ service cloud.firestore {
         && request.resource.data.name.size() > 0
         // Digits only, enforced server-side: invitation matching compares these values directly,
         // so a formatted number written by a future client bug would silently never match.
-        && request.resource.data.phone.matches('^[0-9]{10,15}$')
+        && request.resource.data.phone.matches('^[0-9]{10}$')
         && request.resource.data.email == request.auth.token.email;
 
       allow update: if isSelf(playerId)
         && request.resource.data.keys().hasOnly(['name', 'email', 'phone', 'photoUrl'])
-        && request.resource.data.phone.matches('^[0-9]{10,15}$')
+        && request.resource.data.phone.matches('^[0-9]{10}$')
         // The email is the auth record's, not the player's to edit here.
         && request.resource.data.email == resource.data.email;
 

@@ -79,10 +79,33 @@ class ContactsRepositoryTest {
             contact("c2", "   ", "4155550101" to "mobile"),
             contact("c3", "Short Code", "611" to null),
             contact("c4", "Too Long", "1234567890123456" to null),
-            contact("c5", "Priya Shah", "611" to "other", "+44 20 7946 0958" to "mobile")
+            contact("c5", "Priya Shah", "611" to "other", "4155550177" to "mobile")
         )
 
-        assertEquals(listOf(NewInvitee("Priya Shah", "+44 20 7946 0958")), chosen)
+        assertEquals(listOf(NewInvitee("Priya Shah", "4155550177")), chosen)
+    }
+
+    @Test
+    fun aContactWithOnlyAnInternationalNumberIsLeftOut() = runTest {
+        val chosen = choose(contact("c1", "Ian Wright", "+44 20 7946 0958" to "mobile"))
+
+        assertEquals(emptyList(), chosen)
+    }
+
+    @Test
+    fun anInternationalMobileNumberIsPassedOverForAUSNumber() = runTest {
+        val chosen = choose(
+            contact("c1", "Ian Wright", "+44 20 7946 0958" to "mobile", "(415) 555-0150" to "home")
+        )
+
+        assertEquals(listOf(NewInvitee("Ian Wright", "(415) 555-0150")), chosen)
+    }
+
+    @Test
+    fun aUSNumberWithItsCountryCodeIsUsable() = runTest {
+        val chosen = choose(contact("c1", "Matt Chen", "+1 415 555 0188" to "mobile"))
+
+        assertEquals(listOf(NewInvitee("Matt Chen", "+1 415 555 0188")), chosen)
     }
 
     @Test

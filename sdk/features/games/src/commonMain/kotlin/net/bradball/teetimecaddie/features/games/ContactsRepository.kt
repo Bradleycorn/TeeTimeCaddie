@@ -5,6 +5,7 @@ import kotlinx.coroutines.ensureActive
 import net.bradball.teetimecaddie.core.analytics.AnalyticsEvent
 import net.bradball.teetimecaddie.core.analytics.EventManager
 import net.bradball.teetimecaddie.core.analytics.LoggableExceptionTypes
+import net.bradball.teetimecaddie.core.extensions.isValidPhoneNumber
 import net.bradball.teetimecaddie.core.extensions.toPhoneDigits
 import net.bradball.teetimecaddie.core.models.InviteList
 import net.bradball.teetimecaddie.core.models.NewInvitee
@@ -22,9 +23,9 @@ interface ContactsRepository {
      * Adds the contacts that [picked] reads to [list]'s chosen people.
      *
      * Each contact is added at one number: its first mobile number, or its first number when none
-     * is a mobile. Contacts without a name, or without a number a game can be published with, are
-     * skipped. The new people are sorted by name and added after those already chosen, skipping any
-     * number already in the list, as [InviteList.choose] does.
+     * is a mobile, counting only complete US phone numbers. Contacts without a name, or without
+     * such a number, are skipped. The new people are sorted by name and added after those already
+     * chosen, skipping any number already in the list, as [InviteList.choose] does.
      *
      * @param list The invite list to add to.
      * @param picked Reads the contacts to add — usually just the ones the person selected, not
@@ -125,7 +126,7 @@ private fun List<DeviceContact>.toNewInvitees(): List<NewInvitee> =
     mapNotNull { contact ->
         val name = contact.name.trim()
         if (name.isEmpty()) return@mapNotNull null
-        val usable = contact.phones.filter { it.number.toPhoneDigits().length in STORED_PHONE_LENGTHS }
+        val usable = contact.phones.filter { it.number.isValidPhoneNumber }
         val phone = usable.firstOrNull { it.isMobile } ?: usable.firstOrNull() ?: return@mapNotNull null
         NewInvitee(name = name, phone = phone.number.trim())
     }.sortedBy { it.name.lowercase() }

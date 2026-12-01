@@ -1,5 +1,5 @@
-// Firestore security rules tests for the `courses` and `games` collections, and each game's
-// `invitees` subcollection.
+// Firestore security rules tests for the `players`, `courses` and `games` collections, and each
+// game's `invitees` subcollection.
 //
 // Run from firebase/:
 //   firebase emulators:exec --only firestore "npm --prefix rules-tests test"
@@ -181,6 +181,15 @@ describe('publishing a game with invitees', () => {
     await assertFails(publishInviting(signedIn(BRAD), [MATT, { ...JEFF, phone: '415-555-0142' }]));
   });
 
+  test('denies a number that is not 10 digits', async () => {
+    await assertFails(publishInviting(signedIn(BRAD), [{ ...MATT, phone: '442079460958' }]));
+    await assertFails(publishInviting(signedIn(BRAD), [{ ...MATT, phone: '415555018' }]));
+  });
+
+  test('denies a number that is not 10 digits after the first invitee', async () => {
+    await assertFails(publishInviting(signedIn(BRAD), [MATT, { ...JEFF, phone: '14155550142' }]));
+  });
+
   test('denies an invitee without an order', async () => {
     const docs = inviteeDocs([MATT]);
     delete docs[MATT.phone].order;
@@ -308,6 +317,28 @@ describe('publishing a game', () => {
 
   test('denies a client-chosen createdAt', async () => {
     await assertFails(publish(signedIn(BRAD), newGame({ createdAt: new Date(2020, 0, 1) })));
+  });
+});
+
+describe('player profiles', () => {
+  const NEW = 'new-uid';
+  const signedUp = () => env.authenticatedContext(NEW, { email: 'new@golf.app' }).firestore();
+  const profile = (phone) => ({ name: 'New Player', email: 'new@golf.app', phone });
+
+  test('allows a 10-digit phone number', async () => {
+    await assertSucceeds(setDoc(doc(signedUp(), 'players', NEW), profile('4155550199')));
+  });
+
+  test('denies a phone number that is not 10 digits', async () => {
+    for (const phone of ['415555019', '14155550199', '442079460958', '(415) 555-0199']) {
+      await assertFails(setDoc(doc(signedUp(), 'players', NEW), profile(phone)));
+    }
+  });
+
+  test('denies changing the phone number to one that is not 10 digits', async () => {
+    const db = signedIn(BRAD);
+    await assertSucceeds(updateDoc(doc(db, 'players', BRAD), { phone: '4155550100' }));
+    await assertFails(updateDoc(doc(db, 'players', BRAD), { phone: '442079460958' }));
   });
 });
 
