@@ -1,10 +1,10 @@
 {
   "name": "teetimecaddie-rules-tests",
   "private": true,
-  "description": "Firestore security rules tests. Run from firebase/: firebase emulators:exec --only firestore \"npm --prefix rules-tests test\"",
+  "description": "Firestore and Cloud Storage security rules tests. Run from firebase/: firebase emulators:exec --only firestore,storage \"npm --prefix rules-tests test\"",
   "type": "module",
   "scripts": {
-    "test": "node --test --test-concurrency=1 games.test.js players.test.js"
+    "test": "node --test --test-concurrency=1 games.test.js players.test.js storage.test.js"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^6.0.0",

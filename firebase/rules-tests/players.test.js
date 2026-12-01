@@ -2,7 +2,7 @@
 // and sign-up's phone-uniqueness query.
 //
 // Run from firebase/:
-//   firebase emulators:exec --only firestore "npm --prefix rules-tests test"
+//   firebase emulators:exec --only firestore,storage "npm --prefix rules-tests test"
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
