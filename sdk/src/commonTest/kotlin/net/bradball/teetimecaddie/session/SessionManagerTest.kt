@@ -7,6 +7,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import net.bradball.teetimecaddie.core.analytics.AnalyticsEvent
 import net.bradball.teetimecaddie.core.analytics.EventManager
 import net.bradball.teetimecaddie.core.models.Player
 import net.bradball.teetimecaddie.core.models.TtcResult
@@ -36,8 +37,13 @@ class SessionManagerTest {
      */
     private fun TestScope.manager(
         auth: FakeAuthRepository = FakeAuthRepository(),
-        players: FakePlayerRepository = FakePlayerRepository()
-    ) = SessionManager(auth, players, EventManager.getInstance(enableLogging = false), backgroundScope)
+        players: FakePlayerRepository = FakePlayerRepository(),
+        analytics: RecordingEventPlugin? = null
+    ): SessionManager {
+        val eventManager = EventManager.getInstance(enableLogging = false)
+        analytics?.let { eventManager.registerPlugin(it) }
+        return SessionManager(auth, players, eventManager, backgroundScope)
+    }
 
     /** Everything [SessionManager.sessionEvents] emits from here on, collected in the background. */
     private fun TestScope.eventsOf(manager: SessionManager): List<SessionEvent> {
@@ -434,6 +440,44 @@ class SessionManagerTest {
         runCurrent()
 
         assertTrue(events.isEmpty())
+    }
+
+    // ── analytics ───────────────────────────────────────────────────────────────
+
+    @Test
+    fun signOut_logsSignOutOnce() = runTest {
+        val analytics = RecordingEventPlugin()
+        val session = manager(FakeAuthRepository(AuthUser(dana.id, dana.email)), FakePlayerRepository(dana), analytics)
+
+        session.signOut()
+        runCurrent()
+
+        assertEquals(listOf(AnalyticsEvent.SignOut.name), analytics.events)
+    }
+
+    // Backing out of sign-up is not a sign-out the user chose.
+    @Test
+    fun abandonSignUp_logsAbandonedRegistrationAndNotSignOut() = runTest {
+        val analytics = RecordingEventPlugin()
+        val session = manager(FakeAuthRepository(AuthUser("user-4", "abandoned@golf.app")), analytics = analytics)
+
+        session.abandonSignUp("back_pressed")
+        runCurrent()
+
+        assertEquals(listOf(AnalyticsEvent.AbandonedRegistration("back_pressed").name), analytics.events)
+    }
+
+    @Test
+    fun refreshSession_forcedSignOutLogsNothing() = runTest {
+        val analytics = RecordingEventPlugin()
+        val auth = FakeAuthRepository(AuthUser(dana.id, dana.email)).apply { rejectOnRefresh = true }
+        val session = manager(auth, FakePlayerRepository(dana), analytics)
+
+        session.refreshSession()
+        runCurrent()
+
+        assertEquals(SessionState.SignedOut, session.sessionState.value)
+        assertTrue(analytics.events.isEmpty())
     }
 
     // ── refreshSession ──────────────────────────────────────────────────────────

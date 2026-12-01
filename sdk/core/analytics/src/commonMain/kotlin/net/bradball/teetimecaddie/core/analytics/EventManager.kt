@@ -121,6 +121,9 @@ class EventManager internal constructor(
 
         const val STATE_KEY_LOCATION_ERROR = "location-error"
         const val STATE_KEY_LOCATION = "location"
+
+        /** Whether anyone is signed in, and whether they have a profile. */
+        const val STATE_KEY_SESSION = "session_state"
     }
 
 
