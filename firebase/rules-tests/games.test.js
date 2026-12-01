@@ -2,7 +2,7 @@
 // game's `invitees` subcollection.
 //
 // Run from firebase/:
-//   firebase emulators:exec --only firestore "npm --prefix rules-tests test"
+//   firebase emulators:exec --only firestore,storage "npm --prefix rules-tests test"
 //
 // Each test publishes the way the app does — the course and the game in one atomic write — and
 // then breaks exactly one thing, so a denial can only be caused by that one thing.

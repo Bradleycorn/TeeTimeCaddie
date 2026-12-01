@@ -3,9 +3,10 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
 
-    // Player avatars. One per player, at a deterministic path, so an upload overwrites rather
-    // than accumulating orphaned blobs.
-    match /players/{playerId}/{fileName} {
+    // Player avatars. Each player has exactly one, at players/{playerId}/avatar.jpg, so an upload
+    // overwrites it rather than accumulating orphaned blobs. Only that one path is matched: any
+    // other file under a player's folder falls through to the deny-all rule below.
+    match /players/{playerId}/avatar.jpg {
       // Public read is deliberate. Avatars are served by their tokenized download URL straight
       // into AsyncImage (iOS) and Coil (Android), neither of which sends a Firebase ID token — so
       // requiring auth here would simply break avatar loading. The security is the unguessable
@@ -15,8 +16,10 @@ service firebase.storage {
       allow write: if request.auth != null
         && request.auth.uid == playerId
         && request.resource.size < 5 * 1024 * 1024
-        && request.resource.contentType.matches('image/.*');
+        && request.resource.contentType == 'image/jpeg';
 
+      // Delete needs its own rule: the write rule reads request.resource, which is null on a
+      // delete, so a delete would never pass it.
       allow delete: if request.auth != null && request.auth.uid == playerId;
     }
 
