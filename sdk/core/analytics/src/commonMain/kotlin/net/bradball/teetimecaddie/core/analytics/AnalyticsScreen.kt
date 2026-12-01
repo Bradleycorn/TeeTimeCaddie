@@ -27,17 +27,12 @@ enum class ScreenType(val displayName: String) {
  *
  * ## Creating Screen Definitions
  *
- * Define screen classes as subclasses of `AnalyticsScreen`:
+ * Define screen classes as `data class` subclasses of `AnalyticsScreen`.
  *
- * ```kotlin
- * class MyScreen(viewName: String, userId: String? = null) : AnalyticsScreen(
- *     name = "MyScreen",
- *     viewName = viewName,
- *     parameters = buildMap {
- *         userId?.let { put("user_id", it) }
- *     }
- * )
- * ```
+ * We use data classes because screens built with the same arguments must be equal, with equal hash
+ * codes. Callers may key screen-view logging on the screen value, so if we used regular classes, they
+ * would get re-logged every time the screen recomposes. Using data classes ensures equal hashes
+ * so LaunchedEffects and such won't refire and trigger multiple logs of the same view.
  *
  * ## Logging Screen Views
  *
@@ -52,10 +47,16 @@ enum class ScreenType(val displayName: String) {
  * @property viewName The technical view identifier, often matching the UI component name
  * @property parameters Additional key-value pairs providing context about the screen view
  */
-sealed class AnalyticsScreen(val name: String, val viewName: String, val parameters: Map<String, String> = mapOf()) {
+sealed class AnalyticsScreen {
+    abstract val name: String
+    abstract val viewName: String
+    open val parameters: Map<String, String> = mapOf()
 
     /** Represents no screen. Use this for screens that should not be logged as screen views. */
-    object None: AnalyticsScreen("", viewName = "")
+    data object None: AnalyticsScreen() {
+        override val name = ""
+        override val viewName = ""
+    }
 
     /**
      * The combined email + password screen that starts both sign-in and sign-up.
@@ -64,7 +65,9 @@ sealed class AnalyticsScreen(val name: String, val viewName: String, val paramet
      * [AnalyticsEvent.Login], which fires on a successful sign-in; this one logs the screen being
      * looked at, whichever of the two buttons is eventually tapped.
      */
-    class Login(viewName: String): AnalyticsScreen(name = "Login", viewName)
+    data class Login(override val viewName: String): AnalyticsScreen() {
+        override val name = "Login"
+    }
 
     /**
      * Step two of sign-up: name, phone number and an optional photo.
@@ -73,17 +76,27 @@ sealed class AnalyticsScreen(val name: String, val viewName: String, val paramet
      * Distinct from [AnalyticsEvent.CreateAccount], which fires once the profile is saved; this
      * one logs the screen being looked at.
      */
-    class CreateAccount(viewName: String): AnalyticsScreen(name = "CreateAccount", viewName)
+    data class CreateAccount(override val viewName: String): AnalyticsScreen() {
+        override val name = "CreateAccount"
+    }
 
     /** The signed-in person's own profile tab. */
-    class Profile(viewName: String): AnalyticsScreen(name = "Profile", viewName)
+    data class Profile(override val viewName: String): AnalyticsScreen() {
+        override val name = "Profile"
+    }
 
     /** The Games tab: the signed-in person's upcoming games, or the empty state. */
-    class Games(viewName: String): AnalyticsScreen(name = "Games", viewName)
+    data class Games(override val viewName: String): AnalyticsScreen() {
+        override val name = "Games"
+    }
 
     /** The form for creating and publishing a new game. */
-    class NewGame(viewName: String): AnalyticsScreen(name = "NewGame", viewName)
+    data class NewGame(override val viewName: String): AnalyticsScreen() {
+        override val name = "NewGame"
+    }
 
     /** A single game's details. */
-    class GameDetails(viewName: String): AnalyticsScreen(name = "GameDetails", viewName)
+    data class GameDetails(override val viewName: String): AnalyticsScreen() {
+        override val name = "GameDetails"
+    }
 }
