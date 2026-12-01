@@ -14,6 +14,7 @@ import net.bradball.teetimecaddie.core.extensions.toPhoneDigits
 import net.bradball.teetimecaddie.core.models.Player
 import net.bradball.teetimecaddie.core.models.TtcLookup
 import net.bradball.teetimecaddie.core.models.TtcResult
+import net.bradball.teetimecaddie.core.models.exceptions.TeeTimeCaddieException
 
 /**
  * Player profiles: the name, phone number and avatar behind an account.
@@ -47,7 +48,7 @@ interface PlayerRepository {
      *
      * @param playerId The id of the player to read.
      * @return The player, or success with null when they have no profile yet.
-     *   [TtcLookup.Failure] when the read fails, kept distinct from finding no profile.
+     *   [PlayerErrors.LOAD_FAILED] when the read fails, kept distinct from finding no profile.
      */
     suspend fun getPlayer(playerId: String): TtcLookup<Player>
 
@@ -56,7 +57,7 @@ interface PlayerRepository {
      *
      * @param phone The number to look up, in any format; it is normalized first.
      * @return The player, or success with null when no player has the number — it belongs to
-     *   someone without the app. [TtcLookup.Failure] when the lookup fails.
+     *   someone without the app. [PlayerErrors.LOAD_FAILED] when the lookup fails.
      */
     suspend fun findPlayerByPhone(phone: String): TtcLookup<Player>
 
@@ -66,8 +67,8 @@ interface PlayerRepository {
      * @param phone The number to check, in any format; it is normalized first.
      * @param excludingPlayerId A player whose own number doesn't count, so re-saving a profile
      *   doesn't collide with itself. Null to count every player.
-     * @return True when a player other than [excludingPlayerId] has the number, or a failure when
-     *   the lookup fails.
+     * @return True when a player other than [excludingPlayerId] has the number.
+     *   [PlayerErrors.LOAD_FAILED] when the lookup fails.
      */
     suspend fun isPhoneInUse(phone: String, excludingPlayerId: String? = null): TtcResult<Boolean>
 
@@ -86,7 +87,7 @@ interface PlayerRepository {
      * @return The new player. [PlayerErrors.NO_NAME] for a blank name, [PlayerErrors.INVALID_PHONE]
      *   for an incomplete number, [PlayerErrors.PHONE_IN_USE] when another player has the number,
      *   [PlayerErrors.PHOTO_UPLOAD_FAILED] when the avatar can't be uploaded, and
-     *   [PlayerErrors.SAVE_FAILED] when the profile can't be written.
+     *   [PlayerErrors.SAVE_FAILED] when the number can't be checked or the profile can't be written.
      */
     suspend fun createPlayer(
         playerId: String,
@@ -106,7 +107,8 @@ interface PlayerRepository {
      *   number must be a complete 10-digit number no other player has.
      * @return The player as saved. [PlayerErrors.NO_NAME] for a blank name,
      *   [PlayerErrors.INVALID_PHONE] for an incomplete number, [PlayerErrors.PHONE_IN_USE] when
-     *   another player has the number, and [PlayerErrors.SAVE_FAILED] when the write fails.
+     *   another player has the number, and [PlayerErrors.SAVE_FAILED] when the number can't be
+     *   checked or the write fails.
      */
     suspend fun updatePlayer(player: Player): TtcResult<Player>
 }
@@ -154,7 +156,7 @@ class PlayerRepositoryImpl(
         // the person may simply have mistyped, and the SDK no longer holds their password, so
         // deleting the account here would strand them.
         when (val inUse = isPhoneInUse(digits, excludingPlayerId = playerId)) {
-            is TtcResult.Failure -> return inUse
+            is TtcResult.Failure -> return saveFailed(inUse.error)
             is TtcResult.Success -> if (inUse.data) {
                 return TtcResult.Failure(PlayerException(PlayerErrors.PHONE_IN_USE))
             }
@@ -190,7 +192,7 @@ class PlayerRepositoryImpl(
         }
 
         when (val inUse = isPhoneInUse(player.phone, excludingPlayerId = player.id)) {
-            is TtcResult.Failure -> return inUse
+            is TtcResult.Failure -> return saveFailed(inUse.error)
             is TtcResult.Success -> if (inUse.data) {
                 return TtcResult.Failure(PlayerException(PlayerErrors.PHONE_IN_USE))
             }
@@ -221,15 +223,24 @@ class PlayerRepositoryImpl(
     }
 
     /**
-     * Same, for reads that can legitimately come back empty. A null payload means "found nothing";
-     * a thrown storage error still becomes a [Failure]. Keeping those apart is the whole point.
+     * Run a storage read that can legitimately come back empty, turning anything it throws into a
+     * [PlayerErrors.LOAD_FAILED] result. A null payload means "found nothing"; a thrown storage
+     * error becomes a [TtcLookup.Failure]. Keeping those apart is the whole point.
      */
     private suspend inline fun <T : Any> runLookup(action: String, block: () -> T?): TtcLookup<T> = try {
         TtcLookup.Success(block())
     } catch (ex: Exception) {
         currentCoroutineContext().ensureActive()
         eventManager.logException(ex, LoggableExceptionTypes.PLAYERS, hashMapOf("action" to action))
-        TtcLookup.Failure(PlayerException(PlayerErrors.SAVE_FAILED, cause = ex))
+        TtcLookup.Failure(PlayerException(PlayerErrors.LOAD_FAILED, cause = ex))
     }
+
+    /**
+     * A save that failed on a read it depends on, such as the phone number check. The person asked
+     * to save, so it is reported as [PlayerErrors.SAVE_FAILED], with the read failure as its cause.
+     * The read already logged it.
+     */
+    private fun saveFailed(error: TeeTimeCaddieException): TtcResult.Failure =
+        TtcResult.Failure(PlayerException(PlayerErrors.SAVE_FAILED, cause = error as? Exception))
 }
 

@@ -14,6 +14,8 @@ import net.bradball.teetimecaddie.core.models.TtcResult
 import net.bradball.teetimecaddie.features.auth.AuthErrors
 import net.bradball.teetimecaddie.features.auth.AuthException
 import net.bradball.teetimecaddie.features.auth.AuthUser
+import net.bradball.teetimecaddie.features.players.PlayerErrors
+import net.bradball.teetimecaddie.features.players.PlayerException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -312,7 +314,8 @@ class SessionManagerTest {
 
         val result = manager(auth, players).signIn(dana.email, "fairway")
 
-        assertIs<TtcResult.Failure>(result)
+        val error = assertIs<PlayerException>(assertIs<TtcResult.Failure>(result).error)
+        assertEquals(PlayerErrors.LOAD_FAILED, error.error, "a failed read must say so, not report a save")
     }
 
     @Test
