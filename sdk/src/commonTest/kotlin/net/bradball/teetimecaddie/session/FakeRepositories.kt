@@ -7,6 +7,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
+import net.bradball.teetimecaddie.core.analytics.AnalyticsEvent
+import net.bradball.teetimecaddie.core.analytics.EventPlugin
 import net.bradball.teetimecaddie.core.models.Player
 import net.bradball.teetimecaddie.core.models.TtcLookup
 import net.bradball.teetimecaddie.core.models.TtcResult
@@ -66,8 +68,12 @@ class FakeAuthRepository(
     var refreshCount = 0
         private set
 
+    /** When true, [refreshAuthentication] signs the user out, as it does when Firebase rejects them. */
+    var rejectOnRefresh = false
+
     override suspend fun refreshAuthentication() {
         refreshCount++
+        if (rejectOnRefresh) users.value = null
     }
 
     override suspend fun updateDisplayName(name: String) {
@@ -153,6 +159,18 @@ class FakePlayerRepository(
         store.value = store.value + (player.id to player)
         return TtcResult.Success(player)
     }
+}
+
+/** Records the name of every analytics event it receives, in order. */
+class RecordingEventPlugin : EventPlugin {
+    val events = mutableListOf<String>()
+
+    override fun logEvent(event: AnalyticsEvent): Boolean {
+        events.add(event.name)
+        return true
+    }
+
+    override fun setUserId(userId: String) = Unit
 }
 
 /**

@@ -101,7 +101,8 @@ interface AuthRepository {
  * - [AnalyticsEvent.Login] and [AnalyticsEvent.FailedLogin] for sign-in attempts.
  * - [AnalyticsEvent.CreateAccountStarted] and [AnalyticsEvent.FailedRegistration] for account
  *   creation. The `CreateAccount` event waits for the player profile, so it isn't logged here.
- * - [AnalyticsEvent.SignOut] on sign-out.
+ *
+ * [signOut] logs nothing. Only the caller knows whether a sign-out was one the user asked for.
  */
 class AuthRepositoryImpl(
     private val eventManager: EventManager
@@ -171,7 +172,6 @@ class AuthRepositoryImpl(
 
     override suspend fun signOut() {
         Firebase.auth.signOut()
-        eventManager.logEvent(AnalyticsEvent.SignOut)
     }
 
     override suspend fun deleteCurrentUser(): Boolean {

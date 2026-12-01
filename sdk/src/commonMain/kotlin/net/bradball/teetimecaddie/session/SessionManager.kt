@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import net.bradball.teetimecaddie.core.analytics.AnalyticsEvent
 import net.bradball.teetimecaddie.core.analytics.EventManager
@@ -36,6 +37,16 @@ import net.bradball.teetimecaddie.core.models.TtcLookup
  * session runs to completion even when the caller's scope is cancelled, including callers whose
  * scope is cancelled by the state change itself. Use the single instance from
  * `TeeTimeCaddieSdk.sessionManager`.
+ *
+ * It also reports to analytics:
+ * - [AnalyticsEvent.CreateAccount] when [completeSignUp] saves the profile.
+ * - [AnalyticsEvent.AbandonedRegistration] when [abandonSignUp] deletes an account.
+ * - [AnalyticsEvent.SignOut] only for [signOut], the sign-out the user asked for. Neither the
+ *   sign-out in [abandonSignUp] nor one forced by [refreshSession] logs it, or any other event.
+ * - The user id, set whenever [sessionState] follows a signed-in user, including one restored at
+ *   launch. It is never cleared, so events after a sign-out stay attributed to the last user.
+ * - The [sessionState] as the [EventManager.STATE_KEY_SESSION] state value, recorded on every
+ *   change once [sessionState] is collected.
  *
  * @param authRepository The source of the signed-in Firebase Auth user.
  * @param playerRepository The source of player profiles.
@@ -70,6 +81,10 @@ class SessionManager internal constructor(
             if (user == null) {
                 flowOf(SessionState.SignedOut)
             } else {
+                // Here rather than on sign-in, so a session restored at launch is attributed too,
+                // before its profile has been read.
+                eventManager.setUserId(user.id)
+
                 playerRepository.playerFlow(user.id).map { player ->
                     player?.let { SessionState.SignedIn(it) }
                         ?: SessionState.ProfileIncomplete(user.id, user.email)
@@ -90,6 +105,7 @@ class SessionManager internal constructor(
                 }
             }
         }
+        .onEach { eventManager.recordStateValue(EventManager.STATE_KEY_SESSION, it.analyticsValue) }
         .stateIn(
             scope = externalScope,
             started = SharingStarted.Lazily,
@@ -226,7 +242,8 @@ class SessionManager internal constructor(
      * Safe to call at any time, even after the sign-up completed: a user with a player profile is
      * left signed in and untouched. Otherwise the user is signed out, and the account is deleted,
      * best effort, only once its profile is confirmed missing. Returns at once; the outcome shows
-     * only as a change to [sessionState], with nothing emitted on [sessionEvents].
+     * only as a change to [sessionState], with nothing emitted on [sessionEvents]. The sign-out is
+     * not logged as [AnalyticsEvent.SignOut].
      *
      * @param reason Why the sign-up was abandoned, logged with the abandonment, or null.
      */
@@ -262,6 +279,7 @@ class SessionManager internal constructor(
     fun signOut() {
         externalScope.launch {
             authRepository.signOut()
+            eventManager.logEvent(AnalyticsEvent.SignOut)
             _sessionEvents.tryEmit(SessionEvent.SignedOut)
         }
     }
@@ -272,9 +290,9 @@ class SessionManager internal constructor(
      * Revalidates the signed-in user with Firebase, signing out only if Firebase rejects the
      * account — disabled, deleted, or its tokens expired or revoked.
      *
-     * Any other failure, such as no network, keeps the session. Returns at once; the refresh waits
-     * until [sessionState] leaves [SessionState.Loading]. A call made while an earlier refresh is
-     * still pending is ignored.
+     * A forced sign-out logs no analytics event. Any other failure, such as no network, keeps the
+     * session. Returns at once; the refresh waits until [sessionState] leaves
+     * [SessionState.Loading]. A call made while an earlier refresh is still pending is ignored.
      */
     fun refreshSession() {
         if (refreshJob?.isActive == true) return
@@ -297,3 +315,12 @@ class SessionManager internal constructor(
     private suspend fun <T> nonCancelling(block: suspend () -> T): T =
         externalScope.async { block() }.await()
 }
+
+/** The value recorded for [EventManager.STATE_KEY_SESSION]. */
+private val SessionState.analyticsValue: String
+    get() = when (this) {
+        SessionState.Loading -> "loading"
+        SessionState.SignedOut -> "signed_out"
+        is SessionState.ProfileIncomplete -> "profile_incomplete"
+        is SessionState.SignedIn -> "signed_in"
+    }
