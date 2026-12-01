@@ -43,6 +43,13 @@ enum class PlayerErrors(
         PR.strings.player_error_save_failed_recovery
     ),
 
+    /** A profile read or lookup failed. Nothing was written, so a retry is clean. */
+    LOAD_FAILED(
+        PR.strings.player_error_load_failed_title,
+        PR.strings.player_error_load_failed_message,
+        PR.strings.player_error_load_failed_recovery
+    ),
+
     /** The avatar upload failed. Side-effect free: nothing was written, so a retry is clean. */
     PHOTO_UPLOAD_FAILED(
         PR.strings.player_error_photo_upload_failed_title,

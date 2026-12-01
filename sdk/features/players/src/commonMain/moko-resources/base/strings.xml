@@ -23,6 +23,10 @@
     <string name="player_error_save_failed_message">Your sign-in is ready, but we couldn\'t save your profile.</string>
     <string name="player_error_save_failed_recovery">Try again.</string>
 
+    <string name="player_error_load_failed_title">We couldn\'t load your profile</string>
+    <string name="player_error_load_failed_message">We couldn\'t load your profile. Check your connection and try again.</string>
+    <string name="player_error_load_failed_recovery">Try again.</string>
+
     <string name="player_error_photo_upload_failed_title">We couldn\'t upload that photo</string>
     <string name="player_error_photo_upload_failed_message">Your photo didn\'t make it to the clubhouse.</string>
     <string name="player_error_photo_upload_failed_recovery">Try again, or continue without a photo.</string>

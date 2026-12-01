@@ -177,7 +177,7 @@ class RecordingEventPlugin : EventPlugin {
  * A read that genuinely failed — as opposed to one that succeeded and found nothing. Used to prove
  * the two are never conflated.
  */
-fun readFailure() = PlayerException(PlayerErrors.SAVE_FAILED)
+fun readFailure() = PlayerException(PlayerErrors.LOAD_FAILED)
 
 /** Convenience for building a phone collision in tests. */
 fun phoneInUseFailure() = PlayerException(PlayerErrors.PHONE_IN_USE)
