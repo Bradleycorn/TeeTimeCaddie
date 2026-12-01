@@ -27,8 +27,12 @@ enum class ScreenType(val displayName: String) {
  *
  * ## Creating Screen Definitions
  *
- * Define screen classes as `data class` subclasses of `AnalyticsScreen`, taking everything that
- * identifies the screen in the constructor:
+ * Define screen classes as `data class` subclasses of `AnalyticsScreen`.
+ *
+ * We use data classes because screens built with the same arguments must be equal, with equal hash
+ * codes. Callers may key screen-view logging on the screen value, so if we used regular classes, they
+ * would get re-logged every time the screen recomposes. Using data classes ensures equal hashes
+ * so LaunchedEffects and such won't refire and trigger multiple logs of the same view.
  *
  * ```kotlin
  * data class MyScreen(override val viewName: String, val userId: String? = null) : AnalyticsScreen() {
@@ -38,10 +42,6 @@ enum class ScreenType(val displayName: String) {
  *     }
  * }
  * ```
- *
- * Screens built with the same arguments must be equal, with equal hash codes. Callers may key
- * screen-view logging on the screen value, so a screen rebuilt on every redraw would otherwise be
- * logged again each time.
  *
  * ## Logging Screen Views
  *
