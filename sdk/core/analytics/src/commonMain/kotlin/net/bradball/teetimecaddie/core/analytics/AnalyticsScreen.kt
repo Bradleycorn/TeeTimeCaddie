@@ -34,15 +34,6 @@ enum class ScreenType(val displayName: String) {
  * would get re-logged every time the screen recomposes. Using data classes ensures equal hashes
  * so LaunchedEffects and such won't refire and trigger multiple logs of the same view.
  *
- * ```kotlin
- * data class MyScreen(override val viewName: String, val userId: String? = null) : AnalyticsScreen() {
- *     override val name = "MyScreen"
- *     override val parameters = buildMap {
- *         userId?.let { put("user_id", it) }
- *     }
- * }
- * ```
- *
  * ## Logging Screen Views
  *
  * In your UI code, create and log the screen when it appears:
