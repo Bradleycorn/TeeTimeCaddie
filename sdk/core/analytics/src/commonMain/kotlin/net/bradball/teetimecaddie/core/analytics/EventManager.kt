@@ -272,8 +272,8 @@ class EventManager internal constructor(
 
         var logged = false
 
-        for (screenTracker in eventPlugins) {
-            logged = logged || screenTracker.logScreenView(screen, type)
+        for (eventPlugin in eventPlugins) {
+            logged = eventPlugin.logScreenView(screen, type) || logged
         }
 
         //Log the screen view for firebase crashlytics usages
