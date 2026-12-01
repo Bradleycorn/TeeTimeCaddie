@@ -325,8 +325,10 @@ service cloud.firestore {
     // ===============================================================
 
     match /players/{playerId} {
-      // Reading a profile you can already name: your own, or a player shown on an invitation.
-      allow get: if isSignedIn();
+      // Only your own profile: it holds your email and phone number. Other players are found by
+      // phone through the capped query below. The rules' own get() of a profile is not a client
+      // read, so the game and invitee rules that check one are unaffected.
+      allow get: if isSelf(playerId);
 
       // Sign-up's phone-uniqueness check is the only query the app makes against this collection,
       // and it only ever needs one result.
@@ -336,6 +338,9 @@ service cloud.firestore {
       // scraping slow and expensive, but an authenticated attacker can still page through players
       // one document at a time. Enumeration is mitigated, not eliminated. Closing it properly
       // means a key-addressed uniqueness collection or a callable function.
+      //
+      // TODO(TTC-207): A match returns the whole profile, email included, when the caller only
+      // needs to know whether the number is taken and by whom.
       allow list: if isSignedIn() && request.query.limit <= 1;
 
       allow create: if isSelf(playerId)
