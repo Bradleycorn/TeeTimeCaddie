@@ -284,8 +284,14 @@ class GamesRepositoryTest {
     }
 
     @Test
-    fun publishGame_rejectsAnInviteeWithoutANameOrUsableNumber() = runTest {
-        for (bad in listOf(NewInvitee(" ", "4155550188"), NewInvitee("Matt", "555-0188"))) {
+    fun publishGame_rejectsAnInviteeWithoutANameOrAUSNumber() = runTest {
+        val invitees = listOf(
+            NewInvitee(" ", "4155550188"),
+            NewInvitee("Matt", "555-0188"),
+            NewInvitee("Ian", "+44 20 7946 0958"),
+            NewInvitee("Priya", "44207946095")
+        )
+        for (bad in invitees) {
             val storage = FakeGameStorage()
 
             val result = repository(storage).publish(invitees = listOf(bad))
@@ -293,6 +299,15 @@ class GamesRepositoryTest {
             assertEquals(GameErrors.INVALID_INVITEE, result.error())
             assertTrue(storage.writtenGames.isEmpty())
         }
+    }
+
+    @Test
+    fun publishGame_acceptsAUSNumberWrittenWithItsCountryCode() = runTest {
+        val game = repository(FakeGameStorage())
+            .publish(invitees = listOf(NewInvitee("Matt Chen", "1 415 555 0188")))
+            .game()
+
+        assertEquals("4155550188", game.invitees.single().phone)
     }
 
     @Test
