@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -61,10 +62,14 @@ fun LoginScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
+    // Read through rememberUpdatedState so the collector stays keyed on the ViewModel alone and
+    // still calls the latest callback: restarting it on a new lambda could drop an event.
+    val currentOnCreateAccount by rememberUpdatedState(onCreateAccount)
+
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
             when (event) {
-                is LoginEvent.AccountCreated -> onCreateAccount(event.email)
+                is LoginEvent.AccountCreated -> currentOnCreateAccount(event.email)
             }
         }
     }

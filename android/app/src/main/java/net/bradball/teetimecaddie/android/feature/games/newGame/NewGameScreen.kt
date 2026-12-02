@@ -34,6 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -77,10 +78,14 @@ fun NewGameScreen(
 
     var showNoInviteeConfirm by rememberSaveable { mutableStateOf(false) }
 
+    // Read through rememberUpdatedState so the collector stays keyed on the ViewModel alone and
+    // still calls the latest callback: restarting it on a new lambda could drop an event.
+    val currentOnPublished by rememberUpdatedState(onPublished)
+
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
             when (event) {
-                NewGameEvent.Published -> onPublished()
+                NewGameEvent.Published -> currentOnPublished()
                 NewGameEvent.PickContacts -> pickContacts.launch(Unit)
                 NewGameEvent.ConfirmNoInvitees -> showNoInviteeConfirm = true
             }
