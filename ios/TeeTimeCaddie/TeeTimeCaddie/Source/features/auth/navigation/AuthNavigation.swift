@@ -33,10 +33,11 @@ enum AuthDestinations: @MainActor TtcNavKey {
             LoginScreen(onCreateAccount: { navigator.navigateToCreateAccount(email: $0) })
 
         case .createAccount(let email):
-            // No cleanup callback: the screen's own back-navigation handler owns that, so it runs
+            // No callbacks. Cleanup belongs to the screen's own back-navigation handler, so it runs
             // for the system back button and the swipe gesture too — neither of which passes
-            // through here.
-            CreateAccountScreen(email: email, onBack: { navigator.pop() })
+            // through here. Every other way out follows a session change: signing up swaps to the
+            // signed-in app, and abandoning signs out, which `AuthNavView` returns to Login.
+            CreateAccountScreen(email: email)
                 .navigationTitle(AR.strings().create_account_title.desc().localized())
                 .navigationBarTitleDisplayMode(.inline)
         }

@@ -64,6 +64,12 @@ final class CreateAccountViewModel {
     private let sessionManager: SessionManager
     private let toastPresenter: TtcToastPresenter
 
+    /// Set once sign-up has been abandoned, so it is never abandoned twice.
+    @ObservationIgnored private var abandoned = false
+
+    /// Set once sign-up has succeeded. There is nothing left to abandon after that.
+    @ObservationIgnored private var completed = false
+
     init(
         email: String,
         sessionManager: SessionManager = AuthModule.shared.sessionManager(),
@@ -121,6 +127,7 @@ final class CreateAccountViewModel {
 
             switch onEnum(of: result) {
             case .success:
+                completed = true
                 uiState.isSubmitting = false
             case .failure(let failure):
                 report(failure.error)
@@ -131,20 +138,27 @@ final class CreateAccountViewModel {
     }
 
     /// The "Sign in instead" action on a phone-in-use block.
+    ///
+    /// Abandons sign-up and navigates nowhere: the resulting `SessionState.SignedOut` returns the
+    /// auth flow to the credentials screen.
     func onMessageAction() {
         abandonSignUp()
     }
 
     /// Abandons sign-up, deleting the account that has no profile.
     ///
-    /// Called from the screen's back-navigation handler, so it covers every way out: the back
-    /// button, the swipe gesture, and a programmatic pop.
+    /// Called from the screen's back-navigation handler, so it covers the back button and the swipe
+    /// gesture, and from ``onMessageAction()``.
+    ///
+    /// Runs at most once. "Sign in instead" abandons and then the screen is popped, which fires the
+    /// back-navigation handler as well. It is skipped once sign-up has succeeded: the handler also
+    /// fires as the tree swaps to the signed-in app, and the new account must be left alone.
     ///
     /// Nothing is awaited — `SessionManager` runs this in a scope that outlives the view, precisely
-    /// because the act that triggers it is what tears the view down. Nor is anything guarded: the
-    /// handler also fires as the tree swaps after sign-up *succeeded*, and `abandonSignUp` leaves a
-    /// provisioned account alone.
+    /// because the act that triggers it is what tears the view down.
     func abandonSignUp() {
+        guard !abandoned && !completed else { return }
+        abandoned = true
         sessionManager.abandonSignUp(reason: "back")
     }
 
