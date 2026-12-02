@@ -129,6 +129,22 @@ final class GamesListViewModelTests: XCTestCase {
         XCTAssertEqual(analytics.events, [AnalyticsEvent.AnswerInviteClick(response: .yes, source: .gamesList)])
     }
 
+    func testATapIsLoggedEvenWhenNothingCanBeSent() async {
+        let analytics = RecordingEventManager()
+        let repository = FakeGamesRepository(games: [TestData.game()])
+        let viewModel = GamesListViewModel(
+            gamesRepository: repository,
+            currentPlayer: { nil },
+            eventManager: analytics.eventManager,
+            toastPresenter: TtcToastPresenter()
+        )
+
+        await viewModel.onAnswerInvite(invite(), accept: true)
+
+        XCTAssertTrue(repository.respondRequests.isEmpty)
+        XCTAssertEqual(analytics.events, [AnalyticsEvent.AnswerInviteClick(response: .yes, source: .gamesList)])
+    }
+
     func testASecondTapWhileTheAnswerIsOnItsWayIsNeitherSentNorLogged() async {
         let analytics = RecordingEventManager()
         let repository = FakeGamesRepository(games: [TestData.game()])

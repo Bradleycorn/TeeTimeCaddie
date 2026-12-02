@@ -25,6 +25,7 @@ import net.bradball.teetimecaddie.features.games.state.gamesListUiState.GamesLis
 import net.bradball.teetimecaddie.features.games.state.gamesListUiState.toGamesListUiState
 import net.bradball.teetimecaddie.session.SessionState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -204,6 +205,20 @@ class GamesListViewModelTest {
 
         viewModel.onAnswerInvite((viewModel.uiState.value as GamesListUiState.Content).invites.single(), accept = true)
 
+        assertEquals(1, analytics.events.filterIsInstance<AnalyticsEvent.AnswerInviteClick>().size)
+    }
+
+    @Test
+    fun aTapIsLoggedEvenWhenNothingCanBeSent() = runTest {
+        val repository = FakeGamesRepository(invitation)
+        val viewModel = viewModel(repository)
+        collect(viewModel)
+        val invite = (viewModel.uiState.value as GamesListUiState.Content).invites.single()
+        session.value = SessionState.Loading
+
+        viewModel.onAnswerInvite(invite, accept = true)
+
+        assertTrue(repository.respondRequests.isEmpty())
         assertEquals(1, analytics.events.filterIsInstance<AnalyticsEvent.AnswerInviteClick>().size)
     }
 

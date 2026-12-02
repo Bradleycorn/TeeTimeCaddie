@@ -96,6 +96,23 @@ final class GameDetailsViewModelTests: XCTestCase {
         XCTAssertEqual(analytics.events, [AnalyticsEvent.AnswerInviteClick(response: .yes, source: .gameDetails)])
     }
 
+    func testATapIsLoggedEvenWhenNothingCanBeSent() async {
+        let analytics = RecordingEventManager()
+        let repository = FakeGamesRepository(games: [TestData.game()])
+        let viewModel = GameDetailsViewModel(
+            gameId: "game-1",
+            gamesRepository: repository,
+            currentPlayer: { nil },
+            eventManager: analytics.eventManager,
+            toastPresenter: TtcToastPresenter()
+        )
+
+        await viewModel.onAnswer(accept: true)
+
+        XCTAssertTrue(repository.respondRequests.isEmpty)
+        XCTAssertEqual(analytics.events, [AnalyticsEvent.AnswerInviteClick(response: .yes, source: .gameDetails)])
+    }
+
     func testASecondTapWhileTheAnswerIsOnItsWayIsNeitherSentNorLogged() async {
         let analytics = RecordingEventManager()
         let repository = FakeGamesRepository(games: [TestData.game()])
@@ -240,12 +257,14 @@ final class GameDetailsViewModelTests: XCTestCase {
         )
     }
 
-    func testNoAnswerIsSentWhileNoSheetIsOpen() async {
+    func testNoAnswerIsSentWhileNoSheetIsOpenButTheTapIsLogged() async {
+        let analytics = RecordingEventManager()
         let repository = FakeGamesRepository(games: [organizedGame()])
-        let viewModel = organizerViewModel(repository)
+        let viewModel = organizerViewModel(repository, eventManager: analytics.eventManager)
 
         await viewModel.onRecordResponse(accept: true)
 
         XCTAssertTrue(repository.recordRequests.isEmpty)
+        XCTAssertEqual(analytics.events, [AnalyticsEvent.OrganizerResponseClick(response: .yes)])
     }
 }

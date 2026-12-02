@@ -55,10 +55,11 @@ final class GamesListViewModel {
     /// Answers `invite` at once, with no confirmation step. The invitation leaves the card when the
     /// games update; a toast confirms the answer, or explains why it didn't go through.
     func onAnswerInvite(_ invite: InviteRowUiState, accept: Bool) async {
-        guard let player = currentPlayer(), !answering.contains(invite.id) else { return }
+        guard !answering.contains(invite.id) else { return }
+        eventManager.logEvent(event: AnalyticsEvent.AnswerInviteClick(accepted: accept, source: .gamesList))
+        guard let player = currentPlayer() else { return }
         answering.insert(invite.id)
         defer { answering.remove(invite.id) }
-        eventManager.logEvent(event: AnalyticsEvent.AnswerInviteClick(accepted: accept, source: .gamesList))
 
         do {
             let result = try await gamesRepository.respondToInvite(gameId: invite.id, player: player, accept: accept)

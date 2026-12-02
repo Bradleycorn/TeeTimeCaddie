@@ -219,6 +219,19 @@ class GameDetailsViewModelTest {
     }
 
     @Test
+    fun aTapIsLoggedEvenWhenNothingCanBeSent() = runTest {
+        val repository = FakeGamesRepository(invitation)
+        val viewModel = viewModel(invitation.id, repository)
+        loaded(viewModel)
+        session.value = SessionState.Loading
+
+        viewModel.onAnswer(accept = true)
+
+        assertTrue(repository.respondRequests.isEmpty())
+        assertEquals(1, analytics.events.filterIsInstance<AnalyticsEvent.AnswerInviteClick>().size)
+    }
+
+    @Test
     fun aSecondTapWhileTheAnswerIsOnItsWayIsNeitherSentNorLogged() = runTest {
         val repository = FakeGamesRepository(invitation).apply { respondGate = CompletableDeferred() }
         val viewModel = viewModel(invitation.id, repository)
@@ -362,7 +375,7 @@ class GameDetailsViewModelTest {
     }
 
     @Test
-    fun noAnswerIsSentWhileNoSheetIsOpen() = runTest {
+    fun noAnswerIsSentWhileNoSheetIsOpenButTheTapIsLogged() = runTest {
         val repository = FakeGamesRepository(organized)
         val viewModel = viewModel(organized.id, repository)
         loaded(viewModel)
@@ -370,5 +383,9 @@ class GameDetailsViewModelTest {
         viewModel.onRecordResponse(accept = true)
 
         assertTrue(repository.recordRequests.isEmpty())
+        assertEquals(
+            listOf(AnalyticsEvent.OrganizerResponseClick(AnalyticsEvent.OrganizerResponseClick.Response.YES)),
+            analytics.events.filterIsInstance<AnalyticsEvent.OrganizerResponseClick>()
+        )
     }
 }
