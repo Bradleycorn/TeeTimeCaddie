@@ -1,5 +1,6 @@
 package net.bradball.teetimecaddie.android.feature.games
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
@@ -204,5 +205,28 @@ class GamesListViewModelTest {
         viewModel.onAnswerInvite((viewModel.uiState.value as GamesListUiState.Content).invites.single(), accept = true)
 
         assertEquals(1, analytics.events.filterIsInstance<AnalyticsEvent.AnswerInviteClick>().size)
+    }
+
+    @Test
+    fun aSecondTapWhileTheAnswerIsOnItsWayIsNeitherSentNorLogged() = runTest {
+        val repository = FakeGamesRepository(invitation).apply { respondGate = CompletableDeferred() }
+        val viewModel = viewModel(repository)
+        collect(viewModel)
+        val invite = (viewModel.uiState.value as GamesListUiState.Content).invites.single()
+
+        viewModel.onAnswerInvite(invite, accept = true)
+        viewModel.onAnswerInvite(invite, accept = true)
+        repository.respondGate?.complete(Unit)
+
+        assertEquals(listOf("invitation" to true), repository.respondRequests)
+        assertEquals(
+            listOf(
+                AnalyticsEvent.AnswerInviteClick(
+                    AnalyticsEvent.AnswerInviteClick.Response.YES,
+                    AnalyticsEvent.AnswerInviteClick.Source.GAMES_LIST
+                )
+            ),
+            analytics.events.filterIsInstance<AnalyticsEvent.AnswerInviteClick>()
+        )
     }
 }

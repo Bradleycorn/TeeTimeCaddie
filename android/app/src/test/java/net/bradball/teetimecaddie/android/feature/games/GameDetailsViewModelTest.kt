@@ -1,5 +1,6 @@
 package net.bradball.teetimecaddie.android.feature.games
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.toList
 import net.bradball.teetimecaddie.android.feature.games.gameDetails.GameDetailsViewModel
@@ -218,6 +219,28 @@ class GameDetailsViewModelTest {
     }
 
     @Test
+    fun aSecondTapWhileTheAnswerIsOnItsWayIsNeitherSentNorLogged() = runTest {
+        val repository = FakeGamesRepository(invitation).apply { respondGate = CompletableDeferred() }
+        val viewModel = viewModel(invitation.id, repository)
+        loaded(viewModel)
+
+        viewModel.onAnswer(accept = true)
+        viewModel.onAnswer(accept = true)
+        repository.respondGate?.complete(Unit)
+
+        assertEquals(listOf("invitation" to true), repository.respondRequests)
+        assertEquals(
+            listOf(
+                AnalyticsEvent.AnswerInviteClick(
+                    AnalyticsEvent.AnswerInviteClick.Response.YES,
+                    AnalyticsEvent.AnswerInviteClick.Source.GAME_DETAILS
+                )
+            ),
+            analytics.events.filterIsInstance<AnalyticsEvent.AnswerInviteClick>()
+        )
+    }
+
+    @Test
     fun onlyProfileChangesTheScreenUsesRestartTheListener() = runTest {
         val repository = FakeGamesRepository(invitation)
         loaded(viewModel(invitation.id, repository))
@@ -278,6 +301,27 @@ class GameDetailsViewModelTest {
         assertNull(viewModel.organizerState().responseSheet)
         assertEquals(listOf(Triple("organized", mattPhone, true)), repository.recordRequests)
         assertEquals(listOf(TtcMessage(GMR.strings.game_details_response_recorded_yes, listOf("Matt Chen"))), messages)
+        assertEquals(
+            listOf(AnalyticsEvent.OrganizerResponseClick(AnalyticsEvent.OrganizerResponseClick.Response.YES)),
+            analytics.events.filterIsInstance<AnalyticsEvent.OrganizerResponseClick>()
+        )
+    }
+
+    @Test
+    fun aSecondPickWhileTheAnswerIsOnItsWayIsNeitherSentNorLogged() = runTest {
+        val repository = FakeGamesRepository(organized).apply { recordGate = CompletableDeferred() }
+        val viewModel = viewModel(organized.id, repository)
+        loaded(viewModel)
+        viewModel.onInviteeClick(mattPhone)
+
+        viewModel.onRecordResponse(accept = true)
+        viewModel.onRecordResponse(accept = true)
+        // Even with the sheet opened again, nothing more is sent until the first answer lands.
+        viewModel.onInviteeClick(mattPhone)
+        viewModel.onRecordResponse(accept = true)
+        repository.recordGate?.complete(Unit)
+
+        assertEquals(listOf(Triple("organized", mattPhone, true)), repository.recordRequests)
         assertEquals(
             listOf(AnalyticsEvent.OrganizerResponseClick(AnalyticsEvent.OrganizerResponseClick.Response.YES)),
             analytics.events.filterIsInstance<AnalyticsEvent.OrganizerResponseClick>()

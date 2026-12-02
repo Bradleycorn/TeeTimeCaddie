@@ -128,4 +128,25 @@ final class GamesListViewModelTests: XCTestCase {
 
         XCTAssertEqual(analytics.events, [AnalyticsEvent.AnswerInviteClick(response: .yes, source: .gamesList)])
     }
+
+    func testASecondTapWhileTheAnswerIsOnItsWayIsNeitherSentNorLogged() async {
+        let analytics = RecordingEventManager()
+        let repository = FakeGamesRepository(games: [TestData.game()])
+        repository.holdsRequests = true
+        let viewModel = GamesListViewModel(
+            gamesRepository: repository,
+            currentPlayer: { TestData.otherPlayer },
+            eventManager: analytics.eventManager,
+            toastPresenter: TtcToastPresenter()
+        )
+
+        let first = Task { await viewModel.onAnswerInvite(invite(), accept: true) }
+        await repository.untilARequestIsHeld()
+        await viewModel.onAnswerInvite(invite(), accept: true)
+        repository.releaseRequests()
+        await first.value
+
+        XCTAssertEqual(repository.respondRequests.map(\.gameId), ["game-1"])
+        XCTAssertEqual(analytics.events, [AnalyticsEvent.AnswerInviteClick(response: .yes, source: .gamesList)])
+    }
 }

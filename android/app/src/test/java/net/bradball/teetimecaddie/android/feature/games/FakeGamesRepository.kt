@@ -102,8 +102,12 @@ class FakeGamesRepository(vararg games: Game) : GamesRepository {
     /** When set, [respondToInvite] fails with this instead of answering. */
     var respondFailure: GameErrors? = null
 
+    /** When set, [respondToInvite] waits for this before answering, so a test can see it in flight. */
+    var respondGate: CompletableDeferred<Unit>? = null
+
     override suspend fun respondToInvite(gameId: String, player: Player, accept: Boolean): TtcResult<Game> {
         respondRequests += gameId to accept
+        respondGate?.await()
         respondFailure?.let { return TtcResult.Failure(GameException(it)) }
         return games.value.firstOrNull { it.id == gameId }
             ?.let { TtcResult.Success(it) }
@@ -116,6 +120,9 @@ class FakeGamesRepository(vararg games: Game) : GamesRepository {
     /** When set, [recordResponse] fails with this instead of recording. */
     var recordFailure: GameErrors? = null
 
+    /** When set, [recordResponse] waits for this before answering, so a test can see it in flight. */
+    var recordGate: CompletableDeferred<Unit>? = null
+
     override suspend fun recordResponse(
         gameId: String,
         organizer: Player,
@@ -123,6 +130,7 @@ class FakeGamesRepository(vararg games: Game) : GamesRepository {
         accept: Boolean,
     ): TtcResult<Game> {
         recordRequests += Triple(gameId, inviteePhone, accept)
+        recordGate?.await()
         recordFailure?.let { return TtcResult.Failure(GameException(it)) }
         return games.value.firstOrNull { it.id == gameId }
             ?.let { TtcResult.Success(it) }

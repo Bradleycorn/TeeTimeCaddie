@@ -83,10 +83,10 @@ class GameDetailsViewModel @AssistedInject constructor(
      * when the game updates; a message confirms the answer, or explains why it didn't go through.
      */
     fun onAnswer(accept: Boolean) {
-        eventManager.logEvent(AnalyticsEvent.AnswerInviteClick(accept, AnalyticsEvent.AnswerInviteClick.Source.GAME_DETAILS))
         val player = (sessionState.value as? SessionState.SignedIn)?.player ?: return
         if (answering) return
         answering = true
+        eventManager.logEvent(AnalyticsEvent.AnswerInviteClick(accept, AnalyticsEvent.AnswerInviteClick.Source.GAME_DETAILS))
 
         viewModelScope.launch {
             val result = gamesRepository.respondToInvite(gameId, player, accept)
@@ -123,13 +123,13 @@ class GameDetailsViewModel @AssistedInject constructor(
      * why it didn't go through.
      */
     fun onRecordResponse(accept: Boolean) {
-        eventManager.logEvent(AnalyticsEvent.OrganizerResponseClick(accept))
         val responseSheetUiState = ((uiState.value as? GameDetailsUiState.Content)?.game as? GameUiState.Organizer)
             ?.responseSheet ?: return
         respondingFor.value = null
         val organizer = (sessionState.value as? SessionState.SignedIn)?.player ?: return
         if (recordingResponse) return
         recordingResponse = true
+        eventManager.logEvent(AnalyticsEvent.OrganizerResponseClick(accept))
 
         viewModelScope.launch {
             when (val result = gamesRepository.recordResponse(gameId, organizer, responseSheetUiState.inviteePhone, accept)) {
