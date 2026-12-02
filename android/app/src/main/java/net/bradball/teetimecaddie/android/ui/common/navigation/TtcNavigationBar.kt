@@ -38,12 +38,8 @@ fun TtcNavigationBar(
             NavigationBarItem(
                 selected = destination == selected,
                 onClick = { onSelect(destination) },
-                icon = {
-                    Icon(
-                        painter = destination.icon.painter,
-                        contentDescription = label,
-                    )
-                },
+                // The label is always shown and already names the tab, so the icon stays silent.
+                icon = { Icon(painter = destination.icon.painter, contentDescription = null) },
                 label = { Text(label) },
             )
         }
