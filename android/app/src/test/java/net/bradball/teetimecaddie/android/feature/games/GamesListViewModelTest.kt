@@ -1,5 +1,6 @@
 package net.bradball.teetimecaddie.android.feature.games
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
@@ -24,6 +25,7 @@ import net.bradball.teetimecaddie.features.games.state.gamesListUiState.GamesLis
 import net.bradball.teetimecaddie.features.games.state.gamesListUiState.toGamesListUiState
 import net.bradball.teetimecaddie.session.SessionState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -204,5 +206,42 @@ class GamesListViewModelTest {
         viewModel.onAnswerInvite((viewModel.uiState.value as GamesListUiState.Content).invites.single(), accept = true)
 
         assertEquals(1, analytics.events.filterIsInstance<AnalyticsEvent.AnswerInviteClick>().size)
+    }
+
+    @Test
+    fun aTapIsLoggedEvenWhenNothingCanBeSent() = runTest {
+        val repository = FakeGamesRepository(invitation)
+        val viewModel = viewModel(repository)
+        collect(viewModel)
+        val invite = (viewModel.uiState.value as GamesListUiState.Content).invites.single()
+        session.value = SessionState.Loading
+
+        viewModel.onAnswerInvite(invite, accept = true)
+
+        assertTrue(repository.respondRequests.isEmpty())
+        assertEquals(1, analytics.events.filterIsInstance<AnalyticsEvent.AnswerInviteClick>().size)
+    }
+
+    @Test
+    fun aSecondTapWhileTheAnswerIsOnItsWayIsNeitherSentNorLogged() = runTest {
+        val repository = FakeGamesRepository(invitation).apply { respondGate = CompletableDeferred() }
+        val viewModel = viewModel(repository)
+        collect(viewModel)
+        val invite = (viewModel.uiState.value as GamesListUiState.Content).invites.single()
+
+        viewModel.onAnswerInvite(invite, accept = true)
+        viewModel.onAnswerInvite(invite, accept = true)
+        repository.respondGate?.complete(Unit)
+
+        assertEquals(listOf("invitation" to true), repository.respondRequests)
+        assertEquals(
+            listOf(
+                AnalyticsEvent.AnswerInviteClick(
+                    AnalyticsEvent.AnswerInviteClick.Response.YES,
+                    AnalyticsEvent.AnswerInviteClick.Source.GAMES_LIST
+                )
+            ),
+            analytics.events.filterIsInstance<AnalyticsEvent.AnswerInviteClick>()
+        )
     }
 }

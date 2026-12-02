@@ -125,8 +125,31 @@ final class FakeGamesRepository: GamesRepository {
     /// When set, ``__respondToInvite`` fails with this instead of answering.
     var respondFailure: GameErrors?
 
+    /// When true, ``__respondToInvite`` and ``__recordResponse`` wait for ``releaseRequests()``
+    /// before answering, so a test can see a request in flight.
+    var holdsRequests = false
+    private var heldRequests: [CheckedContinuation<Void, Never>] = []
+
+    /// Returns once a request is being held.
+    func untilARequestIsHeld() async {
+        while heldRequests.isEmpty { await Task.yield() }
+    }
+
+    /// Lets every held request answer.
+    func releaseRequests() {
+        holdsRequests = false
+        heldRequests.forEach { $0.resume() }
+        heldRequests = []
+    }
+
+    private func holdIfAsked() async {
+        guard holdsRequests else { return }
+        await withCheckedContinuation { heldRequests.append($0) }
+    }
+
     func __respondToInvite(gameId: String, player: Player, accept: Bool) async throws -> TtcResult<Game> {
         respondRequests.append((gameId, accept))
+        await holdIfAsked()
         if let respondFailure {
             return failure(respondFailure)
         }
@@ -149,6 +172,7 @@ final class FakeGamesRepository: GamesRepository {
         accept: Bool
     ) async throws -> TtcResult<Game> {
         recordRequests.append((gameId, inviteePhone, accept))
+        await holdIfAsked()
         if let recordFailure {
             return failure(recordFailure)
         }

@@ -83,8 +83,9 @@ final class GameDetailsViewModel {
     /// Answers the signed-in player's invitation, staying on this screen. The RSVP card collapses
     /// when the game updates; a toast confirms the answer, or explains why it didn't go through.
     func onAnswer(accept: Bool) async {
+        guard !answering else { return }
         eventManager.logEvent(event: AnalyticsEvent.AnswerInviteClick(accepted: accept, source: .gameDetails))
-        guard let player = currentPlayer(), !answering else { return }
+        guard let player = currentPlayer() else { return }
         answering = true
         defer { answering = false }
 
@@ -116,11 +117,12 @@ final class GameDetailsViewModel {
     /// and closes it. The roster moves when the game updates; a toast confirms the answer, or
     /// explains why it didn't go through.
     func onRecordResponse(accept: Bool) async {
+        guard !recordingResponse else { return }
         eventManager.logEvent(event: AnalyticsEvent.OrganizerResponseClick(accepted: accept))
         guard let responseSheetUiState = ((uiState as? GameDetailsUiStateContent)?.game as? GameUiStateOrganizer)?
             .responseSheet else { return }
         respondingFor = nil
-        guard let organizer = currentPlayer(), !recordingResponse else { return }
+        guard let organizer = currentPlayer() else { return }
         recordingResponse = true
         defer { recordingResponse = false }
 
