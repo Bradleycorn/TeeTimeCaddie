@@ -15,11 +15,9 @@ import TeeTimeCaddieKit
 /// back-navigation handler so the back button and the swipe gesture are both covered.
 struct CreateAccountScreen: View {
     @State private var viewModel: CreateAccountViewModel
-    private let onBack: () -> Void
 
-    init(email: String, onBack: @escaping () -> Void = {}) {
+    init(email: String) {
         self.viewModel = CreateAccountViewModel(email: email)
-        self.onBack = onBack
     }
 
     var body: some View {
@@ -31,15 +29,13 @@ struct CreateAccountScreen: View {
                 onPhotoPicked: viewModel.onPhotoPicked,
                 onPhotoRemoved: viewModel.removePhoto,
                 onSubmit: { Task { await viewModel.submit() } },
-                onMessageAction: {
-                    viewModel.onMessageAction()
-                    onBack()
-                }
+                onMessageAction: viewModel.onMessageAction
             )
         }
-        // Every way out of this screen deletes the half-made account: the back button, the swipe
-        // gesture, and `onBack` when "Sign in instead" pops programmatically. Centralised here so
-        // no exit path can forget.
+        // Every way out of this screen deletes the half-made account: the back button and the swipe
+        // gesture land here. "Sign in instead" abandons in the ViewModel and leaves the pop to the
+        // signed-out session, so it lands here too; the ViewModel abandons only once. Centralised
+        // here so no exit path can forget.
         .backNavigationHandler { viewModel.abandonSignUp() }
     }
 }
