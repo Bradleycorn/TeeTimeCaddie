@@ -84,9 +84,15 @@ class ProfilePhotoReader @Inject constructor(
     }
 
     private companion object {
-        /** Comfortably more than the 88dp the avatar is ever drawn at, even on a 4x density screen. */
+        /**
+         * Comfortably more than the 88dp the avatar is ever drawn at, even on a 4x density screen.
+         *
+         * Must match `maxDimension` in the iOS `ProfilePhotoReader`, so an avatar is the same size
+         * whichever platform uploaded it.
+         */
         const val MAX_DIMENSION = 512
 
+        /** Must match `jpegQuality` (0.85) in the iOS `ProfilePhotoReader`. */
         const val JPEG_QUALITY = 85
     }
 }

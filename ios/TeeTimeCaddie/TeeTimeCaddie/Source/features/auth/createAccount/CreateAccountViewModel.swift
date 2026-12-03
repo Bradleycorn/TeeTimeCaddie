@@ -19,10 +19,10 @@ struct CreateAccountUiState {
     /// Digits only. Grouping is applied on the way to the field by ``PhoneNumber``, never stored.
     var phoneDigits: String = ""
 
-    /// The chosen photo, ready to draw.
+    /// The chosen photo, ready to draw. Drawn from ``photoData``, so the preview is what uploads.
     var photo: Image?
 
-    /// The same photo as bytes, ready to upload.
+    /// The same photo as a downscaled JPEG, ready to upload. See ``ProfilePhotoReader``.
     var photoData: Data?
 
     var phoneError: String?
@@ -62,6 +62,7 @@ final class CreateAccountViewModel {
     private(set) var uiState: CreateAccountUiState
 
     private let sessionManager: SessionManager
+    private let photoReader: ProfilePhotoReader
     private let toastPresenter: TtcToastPresenter
 
     /// Set once sign-up has been abandoned, so it is never abandoned twice.
@@ -73,10 +74,12 @@ final class CreateAccountViewModel {
     init(
         email: String,
         sessionManager: SessionManager = AuthModule.shared.sessionManager(),
+        photoReader: ProfilePhotoReader = AuthModule.shared.profilePhotoReader(),
         toastPresenter: TtcToastPresenter = AppModule.shared.toastPresenter()
     ) {
         self.uiState = CreateAccountUiState(email: email)
         self.sessionManager = sessionManager
+        self.photoReader = photoReader
         self.toastPresenter = toastPresenter
     }
 
@@ -95,10 +98,26 @@ final class CreateAccountViewModel {
         uiState.message = nil
     }
 
-    /// Tap-to-add, tap-to-remove.
-    func onPhotoPicked(image: Image?, data: Data?) {
-        uiState.photo = image
-        uiState.photoData = data
+    /// Takes the photo as the picker returned it and keeps a downscaled JPEG of it.
+    ///
+    /// Android reads its photo at submit; this reads it at pick, because SwiftUI needs the decoded
+    /// image to draw the preview anyway. A photo that can't be read is reported and not kept: the
+    /// photo is optional, so it must not block the sign-up.
+    ///
+    /// Called from a task that is cancelled when the person picks again or removes the photo, so a
+    /// read that finishes after that is dropped rather than overwriting the newer choice.
+    func onPhotoPicked(_ data: Data) async {
+        let jpeg = await photoReader.read(data)
+        guard !Task.isCancelled else { return }
+
+        guard let jpeg, let uiImage = UIImage(data: jpeg) else {
+            removePhoto()
+            let error = PlayerException(error: .photoUploadFailed, messageArgs: [], cause: nil)
+            toastPresenter.show(error.displayMessage.localized(args: error.messageArgs))
+            return
+        }
+        uiState.photo = Image(uiImage: uiImage)
+        uiState.photoData = jpeg
     }
 
     func removePhoto() {
