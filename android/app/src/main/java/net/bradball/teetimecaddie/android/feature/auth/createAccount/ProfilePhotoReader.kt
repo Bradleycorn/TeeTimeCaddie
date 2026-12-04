@@ -4,12 +4,9 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlin.math.max
 import androidx.core.graphics.scale
 
@@ -23,10 +20,14 @@ import androidx.core.graphics.scale
  * A camera photo off a modern phone is several megabytes and thousands of pixels square, for an
  * image the app only ever draws at 88dp. Downscaling here keeps that off the wire and out of
  * storage.
+ *
+ * @param maxDimension The longest side of the result, in pixels. A smaller photo is not scaled up.
+ * @param jpegQuality The JPEG quality of the result, from 0 to 100.
  */
-@Singleton
-class ProfilePhotoReader @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+class ProfilePhotoReader(
+    private val context: Context,
+    private val maxDimension: Int,
+    private val jpegQuality: Int,
 ) {
 
     /**
@@ -39,7 +40,7 @@ class ProfilePhotoReader @Inject constructor(
         runCatching {
             val bitmap = decodeDownsampled(uri) ?: return@runCatching null
             ByteArrayOutputStream().use { out ->
-                bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, out)
+                bitmap.compress(Bitmap.CompressFormat.JPEG, jpegQuality, out)
                 bitmap.recycle()
                 out.toByteArray()
             }
@@ -47,7 +48,7 @@ class ProfilePhotoReader @Inject constructor(
     }
 
     /**
-     * Decodes [uri] at roughly [MAX_DIMENSION], never larger than the source.
+     * Decodes [uri] at roughly [maxDimension], never larger than the source.
      *
      * Two passes: the first reads only the header for the dimensions, so the full image is never
      * held at full size. `inSampleSize` halves, so this lands within a factor of two of the target
@@ -64,7 +65,7 @@ class ProfilePhotoReader @Inject constructor(
 
         val options = BitmapFactory.Options().apply {
             inSampleSize = generateSequence(1) { it * 2 }
-                .first { sourceSize / it <= MAX_DIMENSION * 2 }
+                .first { sourceSize / it <= maxDimension * 2 }
         }
 
         val decoded = context.contentResolver.openInputStream(uri)?.use {
@@ -72,27 +73,14 @@ class ProfilePhotoReader @Inject constructor(
         } ?: return null
 
         val decodedSize = max(decoded.width, decoded.height)
-        if (decodedSize <= MAX_DIMENSION) return decoded
+        if (decodedSize <= maxDimension) return decoded
 
-        val scale = MAX_DIMENSION.toFloat() / decodedSize
+        val scale = maxDimension.toFloat() / decodedSize
         val scaled = decoded.scale(
             (decoded.width * scale).toInt().coerceAtLeast(1),
             (decoded.height * scale).toInt().coerceAtLeast(1),
         )
         if (scaled !== decoded) decoded.recycle()
         return scaled
-    }
-
-    private companion object {
-        /**
-         * Comfortably more than the 88dp the avatar is ever drawn at, even on a 4x density screen.
-         *
-         * Must match `maxDimension` in the iOS `ProfilePhotoReader`, so an avatar is the same size
-         * whichever platform uploaded it.
-         */
-        const val MAX_DIMENSION = 512
-
-        /** Must match `jpegQuality` (0.85) in the iOS `ProfilePhotoReader`. */
-        const val JPEG_QUALITY = 85
     }
 }

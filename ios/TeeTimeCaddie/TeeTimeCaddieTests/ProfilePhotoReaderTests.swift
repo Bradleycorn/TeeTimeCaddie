@@ -10,7 +10,7 @@ import XCTest
 
 final class ProfilePhotoReaderTests: XCTestCase {
 
-    private let reader = ProfilePhotoReader()
+    private let reader = ProfilePhotoReader(maxDimension: 512, jpegQuality: 0.85)
 
     /// A 12 MP photo of noise, which compresses badly, so the file is well over the SDK's 5 MB cap.
     func testALargePhotoBecomesASmallJPEG() async throws {

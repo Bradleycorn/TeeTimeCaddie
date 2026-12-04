@@ -18,6 +18,12 @@ import UniformTypeIdentifiers
 /// and out of storage, and makes the stored `avatar.jpg` a real JPEG.
 nonisolated struct ProfilePhotoReader: Sendable {
 
+    /// The longest side of the result, in pixels. A smaller photo is not scaled up.
+    let maxDimension: Int
+
+    /// The JPEG quality of the result, on ImageIO's 0–1 scale.
+    let jpegQuality: Double
+
     /// Reads `data` and returns it as a downscaled JPEG, or nil if it could not be read.
     ///
     /// Nil rather than a thrown error: a photo is optional, so a picture that won't decode should
@@ -30,7 +36,7 @@ nonisolated struct ProfilePhotoReader: Sendable {
         return encodeJPEG(image)
     }
 
-    /// Decodes `data` with its longest side at most ``maxDimension``, never larger than the source.
+    /// Decodes `data` with its longest side at most `maxDimension`, never larger than the source.
     ///
     /// The thumbnail is decoded straight to the target size, so the full image is never held in
     /// memory. The transform option applies the photo's EXIF orientation, so a portrait photo comes
@@ -42,12 +48,12 @@ nonisolated struct ProfilePhotoReader: Sendable {
 
         // The thumbnail options would scale a small image *up* to the maximum, so cap the target at
         // the source's own size.
-        let longestSide = Self.longestSide(of: source) ?? Self.maxDimension
+        let longestSide = Self.longestSide(of: source) ?? maxDimension
         let thumbnailOptions = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceCreateThumbnailWithTransform: true,
             kCGImageSourceShouldCacheImmediately: true,
-            kCGImageSourceThumbnailMaxPixelSize: min(longestSide, Self.maxDimension),
+            kCGImageSourceThumbnailMaxPixelSize: min(longestSide, maxDimension),
         ] as CFDictionary
         return CGImageSourceCreateThumbnailAtIndex(source, 0, thumbnailOptions)
     }
@@ -58,7 +64,7 @@ nonisolated struct ProfilePhotoReader: Sendable {
                   output, UTType.jpeg.identifier as CFString, 1, nil
               ) else { return nil }
 
-        let options = [kCGImageDestinationLossyCompressionQuality: Self.jpegQuality] as CFDictionary
+        let options = [kCGImageDestinationLossyCompressionQuality: jpegQuality] as CFDictionary
         CGImageDestinationAddImage(destination, image, options)
         guard CGImageDestinationFinalize(destination) else { return nil }
         return output as Data
@@ -70,13 +76,4 @@ nonisolated struct ProfilePhotoReader: Sendable {
               let height = properties[kCGImagePropertyPixelHeight] as? Int else { return nil }
         return max(width, height)
     }
-
-    /// Comfortably more than the 88pt the avatar is ever drawn at, even at 3x.
-    ///
-    /// Must match `MAX_DIMENSION` in Android's `ProfilePhotoReader`, so an avatar is the same size
-    /// whichever platform uploaded it.
-    static let maxDimension = 512
-
-    /// Must match `JPEG_QUALITY` (85) in Android's `ProfilePhotoReader`, on ImageIO's 0–1 scale.
-    static let jpegQuality = 0.85
 }
