@@ -22,5 +22,15 @@ final class AuthModule: SharedContainer {
         self { AppModule.shared.teeTimeCaddieSdk().sessionManager }
             .singleton
     }
-     
+
+    /// Stateless, so `.singleton` only mirrors Hilt's `@Singleton` on Android's twin.
+    var profilePhotoReader: Factory<ProfilePhotoReader> {
+        self {
+            ProfilePhotoReader(
+                maxDimension: Int(PlayerPhoto.shared.MAX_DIMENSION),
+                jpegQuality: Double(PlayerPhoto.shared.JPEG_QUALITY) / 100
+            )
+        }
+        .singleton
+    }
 }

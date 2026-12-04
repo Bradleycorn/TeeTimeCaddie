@@ -1,11 +1,15 @@
 package net.bradball.teetimecaddie.android.feature.auth
 
+import android.content.Context
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import net.bradball.teetimecaddie.TeeTimeCaddieSdk
 import net.bradball.teetimecaddie.features.auth.AuthRepository
+import net.bradball.teetimecaddie.android.feature.auth.createAccount.ProfilePhotoReader
+import net.bradball.teetimecaddie.features.players.PlayerPhoto
 import net.bradball.teetimecaddie.features.players.PlayerRepository
 import net.bradball.teetimecaddie.session.SessionManager
 import kotlinx.coroutines.flow.StateFlow
@@ -48,5 +52,16 @@ class AuthModule {
     @Provides
     fun provideSessionState(sessionManager: SessionManager): StateFlow<@JvmSuppressWildcards SessionState> {
         return sessionManager.sessionState
+    }
+
+    /** Stateless, so `@Singleton` only mirrors `.singleton` on the iOS twin. */
+    @Provides
+    @Singleton
+    fun provideProfilePhotoReader(@ApplicationContext context: Context): ProfilePhotoReader {
+        return ProfilePhotoReader(
+            context = context,
+            maxDimension = PlayerPhoto.MAX_DIMENSION,
+            jpegQuality = PlayerPhoto.JPEG_QUALITY,
+        )
     }
 }

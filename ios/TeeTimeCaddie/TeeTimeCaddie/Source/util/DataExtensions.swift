@@ -9,8 +9,10 @@ import TeeTimeCaddieKit
 extension Data {
     /// This data as a Kotlin `ByteArray`, for the SDK's photo parameter.
     ///
-    /// Kotlin/Native exposes no bulk initialiser, so this fills element by element. Fine for a
-    /// downscaled avatar; don't reach for it with anything large.
+    /// Kotlin/Native exposes no bulk initialiser, so this fills element by element. Fine for the
+    /// avatar, which ``ProfilePhotoReader`` has already shrunk to a 512px JPEG: about 80 KB copies in
+    /// roughly 15 ms on a debug simulator build. A full-size camera photo takes seconds, so don't
+    /// hand it anything that hasn't been through a reader like that.
     ///
     /// Lives here rather than in `ImageExtensions` because importing the SDK into that file makes
     /// `ImageResource` ambiguous — moko exports a type of the same name as the asset catalog's.
