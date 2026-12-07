@@ -1,6 +1,8 @@
 package net.bradball.teetimecaddie.features.games
 
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
@@ -49,6 +51,10 @@ interface GamesRepository {
      * recorded as an app-user invitee, anyone else as an invitee the organizer manages. The
      * caller never says which is which. A number listed twice is invited once, under the first
      * name it came with, and the organizer's own number is skipped — they are already playing.
+     *
+     * Once called, the publish runs to completion even if the caller is cancelled: only the wait
+     * for the result is abandoned, so leaving a screen mid-publish never leaves it unknown whether
+     * the game was created.
      *
      * @param organizer The player publishing the game, who becomes its organizer.
      * @param courseName The course's name, as entered. Leading and trailing spaces are ignored.
@@ -147,6 +153,8 @@ const val MAX_TEE_TIME_SLOTS = 4
  * - [AnalyticsEvent.PublishGame] each time a game is published.
  * - [AnalyticsEvent.AnswerInvite] each time an answer is written, by the invitee or the organizer.
  *
+ * @param externalScope A scope that outlives every caller. [publishGame] runs its work there and
+ *   awaits it, so a cancelled caller cannot cut a publish short.
  * @param dates Today's date, and each new one as midnight passes. [observeGames] lists games from
  *   the latest one on.
  * @param findPlayerByPhone Looks up the player who owns a phone number, as
@@ -156,11 +164,23 @@ const val MAX_TEE_TIME_SLOTS = 4
 class GamesRepositoryImpl(
     private val eventManager: EventManager,
     private val gameStorage: GameStorage,
+    private val externalScope: CoroutineScope,
     private val dates: Flow<LocalDate> = localDates(),
     private val findPlayerByPhone: suspend (phone: String) -> TtcLookup<Player>
 ) : GamesRepository {
 
     override suspend fun publishGame(
+        organizer: Player,
+        courseName: String,
+        date: LocalDate,
+        time: LocalTime,
+        slots: Int,
+        invitees: List<NewInvitee>
+    ): TtcResult<Game> = externalScope.async {
+        performPublishGame(organizer, courseName, date, time, slots, invitees)
+    }.await()
+
+    private suspend fun performPublishGame(
         organizer: Player,
         courseName: String,
         date: LocalDate,

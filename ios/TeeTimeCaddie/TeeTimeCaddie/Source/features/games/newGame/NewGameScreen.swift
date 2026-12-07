@@ -37,16 +37,13 @@ struct NewGameScreen: View {
                 onRemoveInvitee: viewModel.onRemoveInvitee,
                 onPublishClick: {
                     Task {
-                        await viewModel.onPublishClick(
-                            confirmNoInvitees: { showNoInviteeConfirm = true },
-                            onPublished: onPublished
-                        )
+                        await viewModel.onPublishClick(confirmNoInvitees: { showNoInviteeConfirm = true })
                     }
                 },
                 showNoInviteeConfirm: $showNoInviteeConfirm,
                 onKeepEditing: viewModel.onKeepEditing,
                 onPublishAnyway: {
-                    Task { await viewModel.onPublishAnyway(onPublished: onPublished) }
+                    Task { await viewModel.onPublishAnyway() }
                 }
             )
             .onChange(of: viewModel.uiState.addPlayers != nil) { _, open in
@@ -85,6 +82,15 @@ struct NewGameScreen: View {
                             Task { await viewModel.onContactPickerDismissed(reader) }
                         }
                     )
+                }
+            }
+            // Bound to the screen's lifetime, so a publish that finishes after the form has been
+            // left navigates nowhere.
+            .task {
+                for await event in viewModel.events {
+                    switch event {
+                    case .published: onPublished()
+                    }
                 }
             }
         }

@@ -33,6 +33,17 @@ final class NewGameViewModelTests: XCTestCase {
         )
     }
 
+    /// Runs `action` and returns the events a screen listening throughout would have heard.
+    private func events(during action: () async -> Void) async -> [NewGameEvent] {
+        var listener = viewModel.events.makeAsyncIterator()
+        await action()
+        viewModel.events.finish()
+
+        var heard: [NewGameEvent] = []
+        while let event = await listener.next() { heard.append(event) }
+        return heard
+    }
+
     private func fillIn(course: String = "Pebble Beach") {
         viewModel.onCourseChange(course)
         viewModel.onDateSelected(date)
@@ -258,12 +269,11 @@ final class NewGameViewModelTests: XCTestCase {
         fillIn()
         await invite(matt, jeff)
         var asked = false
-        var published = false
 
-        await viewModel.onPublishClick(confirmNoInvitees: { asked = true }, onPublished: { published = true })
+        let heard = await events { await viewModel.onPublishClick(confirmNoInvitees: { asked = true }) }
 
         XCTAssertFalse(asked)
-        XCTAssertTrue(published)
+        XCTAssertEqual(heard, [.published])
         XCTAssertEqual(repository.publishRequests.map(\.inviteeNames), [["Matt Chen", "Jeff Morrison"]])
     }
 
@@ -273,7 +283,7 @@ final class NewGameViewModelTests: XCTestCase {
         viewModel.onRemoveInvitee(viewModel.uiState.invitees[0])
         var asked = false
 
-        await viewModel.onPublishClick(confirmNoInvitees: { asked = true }, onPublished: {})
+        await viewModel.onPublishClick(confirmNoInvitees: { asked = true })
 
         XCTAssertTrue(asked)
         XCTAssertTrue(repository.publishRequests.isEmpty)
@@ -298,7 +308,7 @@ final class NewGameViewModelTests: XCTestCase {
         fillIn()
         var asked = false
 
-        await viewModel.onPublishClick(confirmNoInvitees: { asked = true }, onPublished: {})
+        await viewModel.onPublishClick(confirmNoInvitees: { asked = true })
 
         XCTAssertTrue(asked)
         XCTAssertTrue(repository.publishRequests.isEmpty)
@@ -308,7 +318,7 @@ final class NewGameViewModelTests: XCTestCase {
         viewModel.onCourseChange("Pebble Beach")
         var asked = false
 
-        await viewModel.onPublishClick(confirmNoInvitees: { asked = true }, onPublished: {})
+        await viewModel.onPublishClick(confirmNoInvitees: { asked = true })
 
         XCTAssertFalse(asked)
         XCTAssertTrue(repository.publishRequests.isEmpty)
@@ -317,7 +327,7 @@ final class NewGameViewModelTests: XCTestCase {
     func testKeepEditingLeavesTheFormAsItWas() async {
         fillIn()
         viewModel.onSlotsChange(3)
-        await viewModel.onPublishClick(confirmNoInvitees: {}, onPublished: {})
+        await viewModel.onPublishClick(confirmNoInvitees: {})
         let before = viewModel.uiState
 
         viewModel.onKeepEditing()
@@ -329,9 +339,9 @@ final class NewGameViewModelTests: XCTestCase {
     func testPublishAnywayPublishesWhatWasEntered() async {
         fillIn(course: " pebble beach ")
         viewModel.onSlotsChange(2)
-        await viewModel.onPublishClick(confirmNoInvitees: {}, onPublished: {})
+        await viewModel.onPublishClick(confirmNoInvitees: {})
 
-        await viewModel.onPublishAnyway(onPublished: {})
+        await viewModel.onPublishAnyway()
 
         XCTAssertEqual(repository.publishRequests, [
             FakeGamesRepository.PublishRequest(
@@ -347,24 +357,33 @@ final class NewGameViewModelTests: XCTestCase {
     func testPublishAnywayConfirmsWithTheStoredSpellingAndLeaves() async {
         repository.storedCourseName = { _ in "Pebble Beach" }
         fillIn(course: "pebble beach")
-        await viewModel.onPublishClick(confirmNoInvitees: {}, onPublished: {})
-        var published = false
+        await viewModel.onPublishClick(confirmNoInvitees: {})
 
-        await viewModel.onPublishAnyway(onPublished: { published = true })
+        let heard = await events { await viewModel.onPublishAnyway() }
 
-        XCTAssertTrue(published)
+        XCTAssertEqual(heard, [.published])
         XCTAssertEqual(toastPresenter.message, "Pebble Beach game published")
+    }
+
+    func testAPublishThatFinishesWithNobodyListeningIsNotHeardLater() async {
+        fillIn()
+        await viewModel.onPublishClick(confirmNoInvitees: {})
+        await viewModel.onPublishAnyway()
+
+        let heard = await events {}
+
+        XCTAssertEqual(heard, [])
+        XCTAssertEqual(repository.publishRequests.count, 1)
     }
 
     func testPublishFailureReportsTheErrorAndStays() async {
         repository.publishFailure = .publishFailed
         fillIn()
-        await viewModel.onPublishClick(confirmNoInvitees: {}, onPublished: {})
-        var published = false
+        await viewModel.onPublishClick(confirmNoInvitees: {})
 
-        await viewModel.onPublishAnyway(onPublished: { published = true })
+        let heard = await events { await viewModel.onPublishAnyway() }
 
-        XCTAssertFalse(published)
+        XCTAssertEqual(heard, [])
         XCTAssertEqual(toastPresenter.message, GameErrors.publishFailed.message.localized())
         XCTAssertFalse(viewModel.uiState.isSubmitting)
         XCTAssertEqual(viewModel.uiState.course, "Pebble Beach")
@@ -485,10 +504,10 @@ final class NewGameViewModelTests: XCTestCase {
 
     func testAlertButtonsLogTheResponse() async {
         fillIn()
-        await viewModel.onPublishClick(confirmNoInvitees: {}, onPublished: {})
+        await viewModel.onPublishClick(confirmNoInvitees: {})
         viewModel.onKeepEditing()
-        await viewModel.onPublishClick(confirmNoInvitees: {}, onPublished: {})
-        await viewModel.onPublishAnyway(onPublished: {})
+        await viewModel.onPublishClick(confirmNoInvitees: {})
+        await viewModel.onPublishAnyway()
 
         XCTAssertEqual(analytics.events, [
             AnalyticsEvent.NoInvites(response: .keepEditing),
