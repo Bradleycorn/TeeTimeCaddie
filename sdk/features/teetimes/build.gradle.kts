@@ -2,16 +2,21 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 @Suppress("DSL_SCOPE_VIOLATION")
 plugins {
-    kotlin("multiplatform")
-    id("com.android.library")
+    alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.android.kmp.library)
     alias(libs.plugins.mokoresources)
 }
 
-
 kotlin {
-    androidTarget {
+    android {
+        namespace = "net.bradball.teetimecaddie.features.teetimes"
+        compileSdk = 36
+        minSdk = 24
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_17)
+        }
+        androidResources {
+            enable = true
         }
     }
 
@@ -33,25 +38,7 @@ kotlin {
             implementation(kotlin("test"))
             implementation(libs.mokoresources.test)
         }
-
-        androidMain {
-            kotlin.srcDir("build/generated/moko/androidMain/src")
-        }
     }
-}
-
-android {
-    namespace = "net.bradball.teetimecaddie.features.teetimes"
-    compileSdk = 36
-    defaultConfig {
-        minSdk = 24
-    }
-    sourceSets["main"].manifest.srcFile("src/androidMain/AndroidManifest.xml")
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
-    }
-
 }
 
 multiplatformResources {
