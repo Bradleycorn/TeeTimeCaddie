@@ -49,12 +49,14 @@ fileprivate struct CreateAccountContent: View {
     @State private var photoItem: PhotosPickerItem?
     @State private var photoPickerPresented = false
 
-    /// The phone field's displayed text, formatted.
+    /// The phone field's displayed text, formatted. State holds only the digits; grouping is
+    /// presentation and never reaches it.
     ///
-    /// Held locally rather than derived from `state.phoneDigits` through a transforming `Binding`:
-    /// a `TextField` being typed into keeps its own buffer and ignores a binding whose `get`
-    /// reshapes the value. Writing the formatted text back from `onChange` is what actually
-    /// updates the field. See ``PhoneNumber``.
+    /// Held locally rather than derived from `state.phoneDigits` through a `Binding` that formats on
+    /// `get`: while a `TextField` is being typed into, SwiftUI keeps its own buffer and ignores a
+    /// binding whose `get` returns something other than what was typed. Writing the formatted text
+    /// back from `onChange` is what actually updates the field. Android separates display from
+    /// value with a `VisualTransformation` instead.
     @State private var phoneText = ""
 
     let state: CreateAccountUiState
@@ -163,16 +165,17 @@ fileprivate struct CreateAccountContent: View {
             .disabled(state.isSubmitting)
             .onChange(of: phoneText) { _, typed in
                 // Reshape what was typed, then report only the digits upward. The ViewModel never
-                // sees "(502) 555-1234"; grouping is presentation and stops here.
-                let digits = PhoneNumber.digits(typed)
-                let formatted = PhoneNumber.formatted(digits)
+                // sees "(502) 555-1234"; grouping is presentation and stops here. The formatter
+                // caps at a full number, so the digits read back from it are capped too.
+                let formatted = typed.formattedPhoneNumber
+                let digits = formatted.toPhoneDigits()
                 if phoneText != formatted { phoneText = formatted }
                 if digits != state.phoneDigits { onPhoneChange(digits) }
             }
             // Seeds the field when the screen is rebuilt with digits already in state.
             .onAppear {
                 if phoneText.isEmpty && !state.phoneDigits.isEmpty {
-                    phoneText = PhoneNumber.formatted(state.phoneDigits)
+                    phoneText = state.phoneDigits.formattedPhoneNumber
                 }
             }
         }

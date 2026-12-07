@@ -173,7 +173,8 @@ fileprivate struct ContactsRow: View {
 fileprivate struct EntryForm: View {
     @EnvironmentObject private var theme: AppTheme
 
-    /// The phone field as shown, grouped. State holds only its digits; see ``PhoneNumber``.
+    /// The phone field as shown, grouped. State holds only its digits. Held locally for the same
+    /// reason as `CreateAccountContent`'s `phoneText`: a `TextField` ignores a formatting `Binding`.
     @State private var phoneText: String = ""
 
     let uiState: AddPlayersUiState
@@ -210,15 +211,16 @@ fileprivate struct EntryForm: View {
                 focused: phoneFocused
             )
             .onChange(of: phoneText) { _, typed in
-                // Reshape what was typed, then report only the digits upward.
-                let digits = PhoneNumber.digits(typed)
-                let formatted = PhoneNumber.formatted(digits)
+                // Reshape what was typed, then report only the digits upward. The formatter caps at
+                // a full number, so the digits read back from it are capped too.
+                let formatted = typed.formattedPhoneNumber
+                let digits = formatted.toPhoneDigits()
                 if phoneText != formatted { phoneText = formatted }
                 if digits != uiState.phone { onPhoneChange(digits) }
             }
             // The form clears after each Add; follow it.
             .onChange(of: uiState.phone) { _, digits in
-                if PhoneNumber.digits(phoneText) != digits { phoneText = PhoneNumber.formatted(digits) }
+                if phoneText.toPhoneDigits() != digits { phoneText = digits.formattedPhoneNumber }
             }
 
             HStack(spacing: AddPlayersSheetStyle.rowSpacing) {
@@ -250,7 +252,7 @@ fileprivate struct EntryForm: View {
         }
         .onAppear {
             if phoneText.isEmpty && !uiState.phone.isEmpty {
-                phoneText = PhoneNumber.formatted(uiState.phone)
+                phoneText = uiState.phone.formattedPhoneNumber
             }
         }
     }

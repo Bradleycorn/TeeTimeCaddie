@@ -95,7 +95,7 @@ final class NewGameViewModel {
 
     /// Digits only, capped at a full number, as the create-account phone field does.
     func onPlayerPhoneChange(_ phone: String) {
-        updateAddPlayersState { $0.withPhone(phone: PhoneNumber.digits(phone)) }
+        updateAddPlayersState { $0.withPhone(phone: String(phone.toPhoneDigits().prefix(Int(PHONE_NUMBER_LENGTH)))) }
     }
 
     /// The sheet's Add was tapped. A valid name and number join the selection and the form clears;
