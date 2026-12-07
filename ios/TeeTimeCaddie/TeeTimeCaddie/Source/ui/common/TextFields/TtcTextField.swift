@@ -38,9 +38,14 @@ struct TtcTextField: View {
     /// is in play rather than trying to keep two in step.
     private let focused: FocusState<Bool>.Binding?
 
+    /// An optional binding to the cursor and selection, for a caller that rewrites the text as it
+    /// is typed and has to put the cursor back. See ``TtcPhoneField``.
+    private let selection: Binding<TextSelection?>?
+
     init(
         _ label: String,
         text: Binding<String>,
+        selection: Binding<TextSelection?>? = nil,
         leadingIcon: ImageSource? = nil,
         placeholder: String? = nil,
         hint: String? = nil,
@@ -56,6 +61,7 @@ struct TtcTextField: View {
     ) {
         self.label = label
         self._text = text
+        self.selection = selection
         self.leadingIcon = leadingIcon
         self.placeholder = placeholder
         self.hint = hint
@@ -103,7 +109,7 @@ struct TtcTextField: View {
     /// takes a concrete binding, so the two cases cannot be collapsed into one expression.
     @ViewBuilder
     private var input: some View {
-        let field = TextField(placeholder ?? "", text: $text)
+        let field = textField
             .modifier(
                 TtcTextFieldInputStyle(
                     isError: error?.isEmpty == false,
@@ -118,6 +124,15 @@ struct TtcTextField: View {
             field.focused(focused)
         } else {
             field.focused($internalFocus)
+        }
+    }
+
+    @ViewBuilder
+    private var textField: some View {
+        if let selection {
+            TextField(placeholder ?? "", text: $text, selection: selection)
+        } else {
+            TextField(placeholder ?? "", text: $text)
         }
     }
 }

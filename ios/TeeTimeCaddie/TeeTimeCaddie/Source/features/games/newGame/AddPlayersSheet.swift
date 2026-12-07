@@ -173,10 +173,6 @@ fileprivate struct ContactsRow: View {
 fileprivate struct EntryForm: View {
     @EnvironmentObject private var theme: AppTheme
 
-    /// The phone field as shown, grouped. State holds only its digits. Held locally for the same
-    /// reason as `CreateAccountContent`'s `phoneText`: a `TextField` ignores a formatting `Binding`.
-    @State private var phoneText: String = ""
-
     let uiState: AddPlayersUiState
     let nameFocused: FocusState<Bool>.Binding
     let phoneFocused: FocusState<Bool>.Binding
@@ -200,28 +196,16 @@ fileprivate struct EntryForm: View {
             .submitLabel(.next)
             .onSubmit { phoneFocused.wrappedValue = true }
 
-            TtcTextField(
+            // Follows `uiState.phone`, so it clears with the form after each Add.
+            TtcPhoneField(
                 GMR.strings().add_players_field_phone.localized(),
-                text: $phoneText,
+                digits: uiState.phone,
+                onDigitsChange: onPhoneChange,
                 leadingIcon: .symbol(.phone),
                 placeholder: GMR.strings().add_players_field_phone_placeholder.localized(),
                 error: uiState.phoneError?.localized(),
-                keyboardType: .phonePad,
-                textContentType: .telephoneNumber,
                 focused: phoneFocused
             )
-            .onChange(of: phoneText) { _, typed in
-                // Reshape what was typed, then report only the digits upward. The formatter caps at
-                // a full number, so the digits read back from it are capped too.
-                let formatted = typed.formattedPhoneNumber
-                let digits = formatted.toPhoneDigits()
-                if phoneText != formatted { phoneText = formatted }
-                if digits != uiState.phone { onPhoneChange(digits) }
-            }
-            // The form clears after each Add; follow it.
-            .onChange(of: uiState.phone) { _, digits in
-                if phoneText.toPhoneDigits() != digits { phoneText = digits.formattedPhoneNumber }
-            }
 
             HStack(spacing: AddPlayersSheetStyle.rowSpacing) {
                 if let message = uiState.chosenMessage?.localized() {
@@ -249,11 +233,6 @@ fileprivate struct EntryForm: View {
         // After each successful Add the form clears; put the cursor back in Name for the next person.
         .onChange(of: uiState.chosenMessage?.localized()) { _, message in
             if message != nil { nameFocused.wrappedValue = true }
-        }
-        .onAppear {
-            if phoneText.isEmpty && !uiState.phone.isEmpty {
-                phoneText = uiState.phone.formattedPhoneNumber
-            }
         }
     }
 }
