@@ -32,12 +32,21 @@ struct LoginUiState: Equatable {
     }
 }
 
+/// What the credentials screen tells its screen to do, once. The twin of Android's `LoginEvent`.
+enum LoginEvent: Equatable, Sendable {
+    /// The account exists: move to the profile step for `email`.
+    case accountCreated(email: String)
+}
+
 /// The Swift twin of `LoginViewModel.kt` — same state, same method names.
 @MainActor
 @Observable
 final class LoginViewModel {
 
     private(set) var uiState = LoginUiState()
+
+    /// One-shot events for the screen. One sent while the screen isn't listening is dropped.
+    let events = EventStream<LoginEvent>()
 
     private let sessionManager: SessionManager
     private let toastPresenter: TtcToastPresenter
@@ -99,8 +108,8 @@ final class LoginViewModel {
     /// An address that already has an account is reported here rather than after the profile form,
     /// which is the whole reason the Firebase account is created from this screen.
     ///
-    /// - Parameter onCreated: Invoked with the typed address once the account exists.
-    func createAccount(onCreated: (String) -> Void) async {
+    /// Sends ``LoginEvent/accountCreated(email:)`` with the typed address once the account exists.
+    func createAccount() async {
         guard uiState.canSubmit else { return }
         let (email, password) = (uiState.email, uiState.password)
         beginSubmitting()
@@ -110,7 +119,7 @@ final class LoginViewModel {
             switch onEnum(of: result) {
             case .success:
                 uiState.isSubmitting = false
-                onCreated(email)
+                events.send(.accountCreated(email: email))
             case .failure(let failure):
                 report(failure.error, block: failure.error.isEmailInUse ? .emailInUse(email: email) : nil)
             }

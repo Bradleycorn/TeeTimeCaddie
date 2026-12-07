@@ -7,12 +7,22 @@ import Foundation
 import SwiftUI
 import TeeTimeCaddieKit
 
+/// What the New game form tells its screen to do, once. The twin of Android's `NewGameEvent`.
+enum NewGameEvent: Equatable, Sendable {
+    /// The game was saved: leave the form.
+    case published
+}
+
 /// The Swift twin of `NewGameViewModel.kt` — same state, same method names.
 @MainActor
 @Observable
 final class NewGameViewModel {
 
     private(set) var uiState: NewGameUiState = NewGameUiState.companion.defaultValue
+
+    /// One-shot events for the screen. One sent while the screen isn't listening — it has been
+    /// left — is dropped.
+    let events = EventStream<NewGameEvent>()
 
     private let gamesRepository: GamesRepository
     private let contactsRepository: ContactsRepository
@@ -149,14 +159,15 @@ final class NewGameViewModel {
     ///
     /// - Parameters:
     ///   - confirmNoInvitees: Asks "Publish with no invitees?", which reports the answer to
-    ///     ``onKeepEditing()`` or ``onPublishAnyway(onPublished:)``.
-    ///   - onPublished: Called once the game is saved, to leave the form.
-    func onPublishClick(confirmNoInvitees: () -> Void, onPublished: () -> Void) async {
+    ///     ``onKeepEditing()`` or ``onPublishAnyway()``.
+    ///
+    /// Sends ``NewGameEvent/published`` once the game is saved.
+    func onPublishClick(confirmNoInvitees: () -> Void) async {
         guard uiState.canSubmit else { return }
         if uiState.invitees.isEmpty {
             confirmNoInvitees()
         } else {
-            await publish(onPublished: onPublished)
+            await publish()
         }
     }
 
@@ -165,15 +176,13 @@ final class NewGameViewModel {
         eventManager.logEvent(event: AnalyticsEvent.NoInvites(response: .keepEditing))
     }
 
-    /// "Publish anyway".
-    ///
-    /// - Parameter onPublished: Called once the game is saved, to leave the form.
-    func onPublishAnyway(onPublished: () -> Void) async {
+    /// "Publish anyway". Sends ``NewGameEvent/published`` once the game is saved.
+    func onPublishAnyway() async {
         eventManager.logEvent(event: AnalyticsEvent.NoInvites(response: .publishAnyway))
-        await publish(onPublished: onPublished)
+        await publish()
     }
 
-    private func publish(onPublished: () -> Void) async {
+    private func publish() async {
         let state = uiState
         guard state.canSubmit,
               let organizer = currentPlayer(),
@@ -197,7 +206,7 @@ final class NewGameViewModel {
                 // The stored spelling, which may differ from what was typed.
                 let course = success.data.course.name
                 toastPresenter.show(GMR.strings().new_game_published_message.localized(course))
-                onPublished()
+                events.send(.published)
             case .failure(let failure):
                 report(failure.error)
             }

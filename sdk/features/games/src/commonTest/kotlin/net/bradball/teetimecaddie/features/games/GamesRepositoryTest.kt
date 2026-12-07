@@ -1,11 +1,14 @@
 package net.bradball.teetimecaddie.features.games
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
@@ -58,8 +61,8 @@ class GamesRepositoryTest {
     private val lookedUpPhones = mutableListOf<String>()
     private var lookupFailure: TeeTimeCaddieException? = null
 
-    private fun repository(storage: FakeGameStorage) =
-        GamesRepositoryImpl(eventManager, storage) { phone ->
+    private fun TestScope.repository(storage: FakeGameStorage) =
+        GamesRepositoryImpl(eventManager, storage, backgroundScope) { phone ->
             lookedUpPhones += phone
             lookupFailure?.let { TtcLookup.Failure(it) } ?: TtcLookup.Success(playersByPhone[phone])
         }
@@ -181,6 +184,22 @@ class GamesRepositoryTest {
         repository(FakeGameStorage()).publish(slots = 2)
 
         assertEquals(listOf<AnalyticsEvent>(AnalyticsEvent.PublishGame(2)), events)
+    }
+
+    @Test
+    fun publishGame_finishesWhenTheCallerIsCancelled() = runTest {
+        val storage = FakeGameStorage().apply { publishGate = CompletableDeferred() }
+        val repo = repository(storage)
+
+        val caller = launch { repo.publish(slots = 3) }
+        runCurrent()
+        caller.cancel()
+        storage.publishGate?.complete(Unit)
+        runCurrent()
+
+        assertTrue(caller.isCancelled)
+        assertEquals(1, storage.writtenGames.size)
+        assertEquals(listOf<AnalyticsEvent>(AnalyticsEvent.PublishGame(3)), events)
     }
 
     @Test
@@ -444,7 +463,7 @@ class GamesRepositoryTest {
         val storage = FakeGameStorage().apply {
             seed(storedGame(id = "today"), storedGame(id = "tomorrow", date = gameDate.plus(DatePeriod(days = 1))))
         }
-        val repo = GamesRepositoryImpl(eventManager, storage, dates) { TtcLookup.Success(null) }
+        val repo = GamesRepositoryImpl(eventManager, storage, backgroundScope, dates) { TtcLookup.Success(null) }
 
         val emissions = mutableListOf<List<String>>()
         val collecting = launch(UnconfinedTestDispatcher(testScheduler)) {

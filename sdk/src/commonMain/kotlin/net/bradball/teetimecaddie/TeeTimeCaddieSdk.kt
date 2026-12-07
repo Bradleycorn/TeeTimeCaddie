@@ -46,6 +46,7 @@ class TeeTimeCaddieSdk private constructor(useLocalResources: Boolean, private v
         GamesRepositoryImpl(
             eventManager,
             storageModule.provideGameStorage(),
+            sdkScope,
             findPlayerByPhone = playerRepository::findPlayerByPhone
         )
     }
@@ -68,7 +69,8 @@ class TeeTimeCaddieSdk private constructor(useLocalResources: Boolean, private v
      *
      * It hosts [SessionManager]'s shared session flow, and is what makes every session-changing
      * call immune to its caller being cancelled, including callers whose scope is cancelled by the
-     * change itself.
+     * change itself. [GamesRepository.publishGame] runs in it for the same reason: a publish, once
+     * started, finishes whether or not anyone is still waiting for it.
      *
      * Not exposed: callers get the behaviour through the methods that need it, not a scope to
      * launch their own work in.

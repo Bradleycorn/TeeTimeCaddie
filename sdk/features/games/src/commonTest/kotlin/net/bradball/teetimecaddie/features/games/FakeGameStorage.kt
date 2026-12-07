@@ -1,5 +1,6 @@
 package net.bradball.teetimecaddie.features.games
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -28,6 +29,9 @@ class FakeGameStorage(vararg existingCourses: CourseDocument) : GameStorage {
     /** When set, the next storage call throws it instead of doing anything. */
     var failure: Exception? = null
 
+    /** When set, [publishGame] waits for it to complete before writing anything. */
+    var publishGate: CompletableDeferred<Unit>? = null
+
     /** When set, [invitationsFlow] throws it, while every other call works. */
     var invitationsFailure: Exception? = null
 
@@ -43,6 +47,7 @@ class FakeGameStorage(vararg existingCourses: CourseDocument) : GameStorage {
         newCourse: CourseDocument,
         buildGame: (CourseDocument) -> GameDocument
     ): GameDocument {
+        publishGate?.await()
         failure?.let { throw it }
 
         val course = courses[courseKey] ?: newCourse
