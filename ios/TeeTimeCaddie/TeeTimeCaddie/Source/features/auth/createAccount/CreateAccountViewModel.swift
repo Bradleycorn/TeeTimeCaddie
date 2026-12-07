@@ -16,7 +16,7 @@ struct CreateAccountUiState {
     var email: String = ""
     var name: String = ""
 
-    /// Digits only. Grouping is applied on the way to the field by ``PhoneNumber``, never stored.
+    /// Digits only. Grouping is applied in the field, never stored.
     var phoneDigits: String = ""
 
     /// The chosen photo, ready to draw. Drawn from ``photoData``, so the preview is what uploads.
@@ -33,7 +33,7 @@ struct CreateAccountUiState {
 
     var canSubmit: Bool {
         !name.trimmingCharacters(in: .whitespaces).isEmpty
-            && phoneDigits.count == PhoneNumber.length
+            && phoneDigits.isValidPhoneNumber
             && !isSubmitting
     }
 }
@@ -93,7 +93,7 @@ final class CreateAccountViewModel {
     /// Clears the inline error and the message block in the same update, so the two treatments of a
     /// phone problem can never drift out of step with each other.
     func onPhoneChange(_ phone: String) {
-        uiState.phoneDigits = PhoneNumber.digits(phone)
+        uiState.phoneDigits = String(phone.toPhoneDigits().prefix(Int(PHONE_NUMBER_LENGTH)))
         uiState.phoneError = nil
         uiState.message = nil
     }

@@ -18,7 +18,8 @@ import net.bradball.teetimecaddie.core.extensions.formattedPhoneNumber
  * It also keeps the formatting out of state: the ViewModel holds and submits digits, which is what
  * storage wants.
  *
- * The iOS twin is the `Binding` in `util/PhoneNumber.swift`.
+ * The iOS twin is `TtcPhoneField`, which formats the text itself and puts the cursor back with the
+ * SDK's `formatPhoneEdit`.
  */
 object PhoneVisualTransformation : VisualTransformation {
 
