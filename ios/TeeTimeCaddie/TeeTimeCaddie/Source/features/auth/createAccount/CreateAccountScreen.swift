@@ -60,7 +60,7 @@ fileprivate struct CreateAccountContent: View {
     let state: CreateAccountUiState
     let onNameChange: (String) -> Void
     let onPhoneChange: (String) -> Void
-    let onPhotoPicked: (Image?, Data?) -> Void
+    let onPhotoPicked: (Data) async -> Void
     let onPhotoRemoved: () -> Void
     let onSubmit: () -> Void
     let onMessageAction: () -> Void
@@ -178,12 +178,11 @@ fileprivate struct CreateAccountContent: View {
         }
     }
 
-    /// Loads the picked item as both a drawable `Image` and the bytes to upload.
+    /// Loads the picked item's bytes, as the picker returns them, for the ViewModel to downscale.
     private func loadPickedPhoto() async {
         guard let photoItem else { return }
-        guard let data = try? await photoItem.loadTransferable(type: Data.self),
-              let uiImage = UIImage(data: data) else { return }
-        onPhotoPicked(Image(uiImage: uiImage), data)
+        guard let data = try? await photoItem.loadTransferable(type: Data.self) else { return }
+        await onPhotoPicked(data)
     }
 
     private enum Metrics {
@@ -212,7 +211,7 @@ fileprivate struct CreateAccountContentPreviews: View {
             state: state,
             onNameChange: { _ in },
             onPhoneChange: { _ in },
-            onPhotoPicked: { _, _ in },
+            onPhotoPicked: { _ in },
             onPhotoRemoved: {},
             onSubmit: {},
             onMessageAction: {}
