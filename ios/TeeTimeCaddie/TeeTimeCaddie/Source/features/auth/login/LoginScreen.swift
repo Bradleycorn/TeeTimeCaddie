@@ -33,11 +33,18 @@ struct LoginScreen: View {
                 onEmailChange: viewModel.onEmailChange,
                 onPasswordChange: viewModel.onPasswordChange,
                 onSignIn: { Task { await viewModel.signIn() } },
-                onCreateAccount: {
-                    Task { await viewModel.createAccount(onCreated: onCreateAccount) }
-                },
+                onCreateAccount: { Task { await viewModel.createAccount() } },
                 onMessageAction: viewModel.onMessageAction
             )
+            // Bound to the screen's lifetime, so an account created after the screen has gone
+            // navigates nowhere.
+            .task {
+                for await event in viewModel.events {
+                    switch event {
+                    case .accountCreated(let email): onCreateAccount(email)
+                    }
+                }
+            }
         }
     }
 }
