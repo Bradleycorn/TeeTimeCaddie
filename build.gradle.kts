@@ -2,9 +2,8 @@
 plugins {
     //trick: for the same plugin versions in all sub-modules
     id("com.android.application").version(libs.versions.agp).apply(false)
-    id("com.android.library").version(libs.versions.agp).apply(false)
-    kotlin("android").version(libs.versions.kotlin).apply(false)
-    kotlin("multiplatform").version(libs.versions.kotlin).apply(false)
+    alias(libs.plugins.android.kmp.library).apply(false)
+    alias(libs.plugins.kotlin.multiplatform).apply(false)
     alias(libs.plugins.ksp).apply(false)
     alias(libs.plugins.kotlinx.serialization).apply(false)
     alias(libs.plugins.hilt).apply(false)

@@ -2,13 +2,16 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 @Suppress("DSL_SCOPE_VIOLATION")
 plugins {
-    kotlin("multiplatform")
-    id("com.android.library")
+    alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.android.kmp.library)
     kotlin("plugin.serialization") version libs.versions.kotlin
 }
 
 kotlin {
-    androidTarget {
+    android {
+        namespace = "net.bradball.teetimecaddie.core.analytics"
+        compileSdk = 36
+        minSdk = 24
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_17)
         }
@@ -25,7 +28,6 @@ kotlin {
             }
         }
 
-
         commonMain.dependencies {
             implementation(libs.firebase.mpp.config)
             implementation(libs.firebase.mpp.crashlytics)
@@ -39,13 +41,10 @@ kotlin {
         commonTest.dependencies {
             implementation(kotlin("test"))
         }
-    }
-}
 
-android {
-    namespace = "net.bradball.teetimecaddie.core.analytics"
-    compileSdk = 36
-    defaultConfig {
-        minSdk = 24
+        androidMain.dependencies {
+            // GitLive declares Firebase deps unversioned on its compile variant; the BOM pins them.
+            implementation(project.dependencies.platform(libs.firebase.bom))
+        }
     }
 }
