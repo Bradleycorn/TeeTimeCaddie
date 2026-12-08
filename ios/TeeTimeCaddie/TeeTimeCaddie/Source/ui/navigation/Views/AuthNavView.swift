@@ -78,11 +78,3 @@ struct AuthNavView: View {
     }
 }
 
-#Preview {
-    TeeTimeCaddieTheme {
-        AuthNavView(
-            sessionState: SessionState.SignedOut(),
-            eventManager: EventManager.companion.getInstance(enableLogging: false)
-        )
-    }
-}

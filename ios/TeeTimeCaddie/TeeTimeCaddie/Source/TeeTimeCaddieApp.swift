@@ -35,6 +35,12 @@ import TeeTimeCaddieKit
 /// - `TeeTimeCaddieApp`: Minimal entry point, holds only the AppDelegate adaptor
 /// - ``TeeTimeCaddieView``: The actual root view that owns application state and renders the UI
 ///
+/// ## Xcode Previews
+///
+/// A preview launches the app to host its canvas, and ``AppDelegate`` skips Firebase and SDK setup
+/// when it does. The root view is never built in a preview either: its state resolves
+/// `SessionManager` from the SDK, which isn't initialized there.
+///
 /// - SeeAlso: ``AppDelegate``, ``TeeTimeCaddieView``, ``TeeTimeCaddieAppState``
 @main
 struct TeeTimeCaddieApp: App {
@@ -42,7 +48,11 @@ struct TeeTimeCaddieApp: App {
 
     var body: some Scene {
         WindowGroup {
-            TeeTimeCaddieView()
+            if IS_PREVIEW {
+                EmptyView()
+            } else {
+                TeeTimeCaddieView()
+            }
         }
     }
 }

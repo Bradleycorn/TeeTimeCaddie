@@ -21,6 +21,11 @@ class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication,
                    didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
 
+        // Xcode previews launch the app to host the canvas. Starting the Kotlin runtime in that
+        // process stops previews from launching in time, and no preview needs Firebase or the SDK:
+        // previews render `*Content` views from `preview*` data.
+        guard !IS_PREVIEW else { return true }
+
         FirebaseApp.configure() // do this first
         NSExceptionKt.addReporter(.crashlytics(causedByStrategy: .append))
         TeeTimeCaddieSdk.companion.initialize(useLocalResources: IS_DEBUG_BUILD)
