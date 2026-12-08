@@ -17,14 +17,14 @@ import TeeTimeCaddieKit
 /// - **View Building**: Each destination must know how to build its associated view
 /// - **Authentication**: Destinations can declare if they require user authentication
 /// - **Feature Toggles**: Destinations can be controlled by feature toggles for A/B testing
-/// - **Identity**: Destinations must be uniquely identifiable and comparable
+/// - **Identity**: A destination is its own identity. Two destinations are equal when they are the
+///   same type with the same values
 ///
 /// ## Protocol Conformance
-/// The protocol extends `Hashable`, `Equatable`, and `Identifiable` to enable:
-/// - Storage in navigation stacks (requires `Hashable`)
-/// - Comparison for duplicate navigation prevention (requires `Equatable`)
-/// - Unique identification for SwiftUI list operations (requires `Identifiable`)
-///
+/// The protocol extends `Hashable`, for storage in navigation stacks and for duplicate navigation
+/// prevention. Conforming types rely on Swift's synthesized `Equatable` and `Hashable`, which
+/// compare by value. Don't base equality on `hashValue`: different values can share a hash, and
+/// payload-free enum cases of different types always do.
 ///
 /// ## Usage Examples
 /// ```swift
@@ -50,7 +50,7 @@ import TeeTimeCaddieKit
 ///     }
 /// }
 /// ```
-protocol TtcNavKey: Hashable, Equatable, Identifiable {
+protocol TtcNavKey: Hashable {
     
     /// The feature toggle that controls access to this destination.
     ///
@@ -109,29 +109,6 @@ extension TtcNavKey {
     //var featureToggle: FeatureToggles? { nil }
 }
 
-/// Default implementations for protocol requirements.
-///
-/// These implementations provide standard behavior for identity and equality
-/// based on the destination's hash value, which works correctly for most cases.
-extension TtcNavKey {
-    /// Default implementation of Identifiable.id using the hash value.
-    ///
-    /// This provides a unique identifier for each destination instance that
-    /// SwiftUI can use for list operations and view identity.
-    var id: Int {
-        self.hashValue
-    }
-
-    /// Default implementation of Equatable using id comparison.
-    ///
-    /// Two destinations are considered equal if they have the same id,
-    /// which enables duplicate navigation prevention and proper navigation
-    /// stack management.
-    static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.id == rhs.id
-    }
-}
-
 /// Type-erased wrapper for TtcNavKey that enables storage in heterogeneous collections.
 ///
 /// Swift's type system prevents storing different types conforming to the same protocol
@@ -154,41 +131,33 @@ extension TtcNavKey {
 /// ```
 ///
 /// ## Hash and Equality
-/// The wrapper delegates hash and equality operations to the wrapped destination,
-/// ensuring that wrapped destinations behave identically to their unwrapped counterparts.
-struct AnyTtcNavKey: Hashable, Equatable, Identifiable {
+/// Two wrappers are equal when their destinations are the same type with the same values.
+/// Destinations of different types are never equal, even when their hashes match.
+struct AnyTtcNavKey: Hashable {
     /// The wrapped navigation destination.
     ///
     /// This property provides access to the underlying destination while maintaining
     /// type erasure. The navigation system uses this to call destination methods
     /// and access destination properties.
     let wrapped: any TtcNavKey
-    
-    /// Unique identifier delegated from the wrapped destination.
-    ///
-    /// This ensures that the wrapper has the same identity as the wrapped destination.
-    var id: Int { wrapped.id }
-    
+
+    /// The wrapped destination as an `AnyHashable`, whose equality checks the type as well as the
+    /// value.
+    private let hashable: AnyHashable
+
     /// Creates a type-erased wrapper around the specified navigation destination.
     ///
     /// - Parameter navKey: The destination to wrap
     init(_ navKey: any TtcNavKey) {
         self.wrapped = navKey
+        self.hashable = AnyHashable(navKey)
     }
-    
-    /// Hash implementation that delegates to the wrapped destination.
-    ///
-    /// This ensures that wrapped and unwrapped destinations have the same hash value,
-    /// maintaining proper collection behavior.
+
     func hash(into hasher: inout Hasher) {
-        wrapped.hash(into: &hasher)
+        hashable.hash(into: &hasher)
     }
-    
-    /// Equality implementation that compares wrapped destination identities.
-    ///
-    /// Two `AnyTtcNavKey` instances are equal if their wrapped destinations
-    /// have the same identity, regardless of the wrapper.
+
     static func == (lhs: AnyTtcNavKey, rhs: AnyTtcNavKey) -> Bool {
-        lhs.wrapped.id == rhs.wrapped.id
+        lhs.hashable == rhs.hashable
     }
 }
