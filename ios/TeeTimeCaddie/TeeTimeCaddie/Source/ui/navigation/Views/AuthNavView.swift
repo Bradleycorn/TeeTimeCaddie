@@ -78,11 +78,5 @@ struct AuthNavView: View {
     }
 }
 
-#Preview {
-    TeeTimeCaddieTheme {
-        AuthNavView(
-            sessionState: SessionState.SignedOut(),
-            eventManager: EventManager.companion.getInstance(enableLogging: false)
-        )
-    }
-}
+// No preview: the stack's root is `LoginScreen`, whose ViewModel resolves `SessionManager` from the
+// SDK, and the SDK isn't initialized in a preview. `LoginScreen.swift` previews the same content.
