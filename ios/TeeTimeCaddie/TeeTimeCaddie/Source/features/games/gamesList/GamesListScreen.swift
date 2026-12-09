@@ -68,7 +68,8 @@ fileprivate struct GamesListContent: View {
     var body: some View {
         Group {
             switch onEnum(of: uiState) {
-            case .loading:
+            // TODO(TTC-226): show GamesListUiState.Error with its own view and a Retry button.
+            case .loading, .error:
                 ContentLoadingIndicator()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
 

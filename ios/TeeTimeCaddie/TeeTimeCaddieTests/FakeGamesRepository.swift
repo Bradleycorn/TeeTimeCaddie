@@ -182,7 +182,7 @@ final class FakeGamesRepository: GamesRepository {
         return failure(.notFound)
     }
 
-    func observeGames(player: Player) -> SkieSwiftFlow<[Game]> {
+    func observeGames(player: Player) -> SkieSwiftFlow<TtcResult<NSArray>> {
         fatalError("Kotlin Flows can't be built from Swift; see GamesListViewModelTests.")
     }
 

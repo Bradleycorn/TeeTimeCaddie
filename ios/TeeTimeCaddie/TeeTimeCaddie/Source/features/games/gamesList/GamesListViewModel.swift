@@ -37,8 +37,8 @@ final class GamesListViewModel {
     /// Follows every game the signed-in player is in or invited to, for as long as the screen is up.
     func observeGames() async {
         guard let player = currentPlayer() else { return }
-        for await games in gamesRepository.observeGames(player: player) {
-            uiState = GamesListUiStateKt.toGamesListUiState(games, viewer: player)
+        for await result in gamesRepository.observeGames(player: player) {
+            uiState = GamesListUiStateKt.updatedWith(uiState, result: result, viewer: player)
         }
     }
 

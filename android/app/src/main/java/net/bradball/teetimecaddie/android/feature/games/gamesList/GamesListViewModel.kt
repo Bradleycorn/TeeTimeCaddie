@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import net.bradball.teetimecaddie.android.feature.games.common.showInviteAnswer
@@ -19,7 +19,7 @@ import net.bradball.teetimecaddie.core.analytics.EventManager
 import net.bradball.teetimecaddie.features.games.GamesRepository
 import net.bradball.teetimecaddie.features.games.state.gamesListUiState.GamesListUiState
 import net.bradball.teetimecaddie.features.games.state.gamesListUiState.InviteRowUiState
-import net.bradball.teetimecaddie.features.games.state.gamesListUiState.toGamesListUiState
+import net.bradball.teetimecaddie.features.games.state.gamesListUiState.updatedWith
 import net.bradball.teetimecaddie.session.SessionState
 import javax.inject.Inject
 
@@ -38,7 +38,10 @@ class GamesListViewModel @Inject constructor(
             if (player == null) {
                 flowOf(GamesListUiState.Loading)
             } else {
-                gamesRepository.observeGames(player).map { it.toGamesListUiState(player) }
+                gamesRepository.observeGames(player)
+                    .scan<_, GamesListUiState>(GamesListUiState.Loading) { state, result ->
+                        state.updatedWith(result, player)
+                    }
             }
         }
         .stateIn(

@@ -83,8 +83,8 @@ class FakeGamesRepository(vararg games: Game) : GamesRepository {
         return TtcResult.Success(game)
     }
 
-    override fun observeGames(player: Player): Flow<List<Game>> = games.map { all ->
-        all.filter { it.holdsSlot(player.id) || it.inviteeFor(player.phone) != null }
+    override fun observeGames(player: Player): Flow<TtcResult<List<Game>>> = games.map { all ->
+        TtcResult.Success(all.filter { it.holdsSlot(player.id) || it.inviteeFor(player.phone) != null })
     }
 
     /** Each game id [observeGame] was asked for, in order. */

@@ -117,7 +117,8 @@ private fun GamesListContent(
         },
     ) { contentPadding ->
         when (uiState) {
-            GamesListUiState.Loading -> Box(
+            // TODO(TTC-225): show GamesListUiState.Error with its own view and a Retry button.
+            GamesListUiState.Loading, GamesListUiState.Error -> Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(contentPadding)

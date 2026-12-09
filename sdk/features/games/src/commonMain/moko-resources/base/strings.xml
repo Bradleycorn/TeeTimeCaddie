@@ -8,6 +8,10 @@
     <string name="games_empty_title">No games yet</string>
     <string name="games_empty_message">Booked a tee time? Turn it into a game so your foursome lives somewhere other than a text thread.</string>
     <string name="games_create_button">Create a game</string>
+    <!-- Shown in place of the list when the games can't be read on the first load. -->
+    <string name="games_load_failed_title">We couldn\'t load your games</string>
+    <string name="games_load_failed_message">Something went wrong reading them.</string>
+    <string name="games_retry_button">Try again</string>
     <!-- Spoken label for the + control that opens New game. -->
     <string name="games_new_game_action">New game</string>
     <!-- A row's second line: the formatted date, then the tee time. "Sat, Jun 13 · 9:00 AM" -->

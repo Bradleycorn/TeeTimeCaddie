@@ -5,17 +5,27 @@ import net.bradball.teetimecaddie.core.models.Game
 import net.bradball.teetimecaddie.core.models.InviteStatus
 import net.bradball.teetimecaddie.core.models.LocalizedText
 import net.bradball.teetimecaddie.core.models.Player
+import net.bradball.teetimecaddie.core.models.TtcResult
 import net.bradball.teetimecaddie.features.games.GMR
 
 /**
  * State for the Games tab.
  *
- * A sealed hierarchy rather than a data class, because the three cases never occur together: the
- * tab shows a spinner, the empty state, or the list.
+ * A sealed hierarchy rather than a data class, because the cases never occur together: the tab
+ * shows a spinner, an error, the empty state, or the list.
  */
 sealed interface GamesListUiState {
     data object Loading : GamesListUiState
     data object Empty : GamesListUiState
+
+    /** The games couldn't be read before any had loaded. Offers to try again. */
+    data object Error : GamesListUiState {
+        val title: LocalizedText
+            get() = LocalizedText(GMR.strings.games_load_failed_title)
+
+        val message: LocalizedText
+            get() = LocalizedText(GMR.strings.games_load_failed_message)
+    }
 
     /**
      * @property games The upcoming games, earliest first: those the player holds a slot in, and
@@ -40,6 +50,22 @@ sealed interface GamesListUiState {
             get() = games.isNotEmpty()
     }
 }
+
+/**
+ * What the Games tab shows after [result] arrives, given that it shows this state now.
+ *
+ * Games that were read replace whatever was shown, as [toGamesListUiState] maps them. A failure
+ * shows [GamesListUiState.Error] only while nothing has loaded yet; once the list or the empty
+ * state has been shown, it stays, so the player keeps the last games that were read.
+ */
+fun GamesListUiState.updatedWith(result: TtcResult<List<Game>>, viewer: Player): GamesListUiState =
+    when (result) {
+        is TtcResult.Success -> result.data.toGamesListUiState(viewer)
+        is TtcResult.Failure -> when (this) {
+            GamesListUiState.Loading, GamesListUiState.Error -> GamesListUiState.Error
+            GamesListUiState.Empty, is GamesListUiState.Content -> this
+        }
+    }
 
 /**
  * What the Games tab shows for these games, as [viewer] sees them: the empty state, or the
