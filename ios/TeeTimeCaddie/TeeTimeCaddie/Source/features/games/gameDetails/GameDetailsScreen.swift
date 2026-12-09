@@ -229,53 +229,7 @@ fileprivate struct PlayerRow: View {
         self.onInviteeClick = onInviteeClick
     }
 
-    var body: some View {
-        if let inviteePhone = uiState.inviteePhone {
-            // The row is a tappable layout, not a Button, so the "more" button inside it stays its own
-            // control. VoiceOver stops on the player, read as a button, and then on "more", as TalkBack
-            // does on Android.
-            row {
-                nameAndStatus
-                    .accessibilityElement(children: .combine)
-                    .accessibilityAddTraits(.isButton)
-                    .accessibilityAction { onInviteeClick(inviteePhone) }
-            } trailing: {
-                moreButton(inviteePhone: inviteePhone)
-            }
-            .contentShape(Rectangle())
-            .onTapGesture { onInviteeClick(inviteePhone) }
-        } else {
-            row { nameAndStatus }
-        }
-    }
-
-    private func moreButton(inviteePhone: String) -> some View {
-        Button(action: { onInviteeClick(inviteePhone) }) {
-            // iOS's "more options" symbol, where Android shows Material's vertical ⋮.
-            Image(SfSymbol.ellipsisCircle)
-                .foregroundStyle(theme.colorScheme.onSurfaceVariant)
-                .frame(width: GameDetailsDefaults.moreButtonSize, height: GameDetailsDefaults.moreButtonSize)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(
-            LocalizedText(resource: GMR.strings().game_details_response_more, args: [uiState.name]).localized()
-        )
-    }
-
-    private func row<Content: View, Trailing: View>(
-        @ViewBuilder text: () -> Content,
-        @ViewBuilder trailing: () -> Trailing
-    ) -> some View {
-        SlotRow(showDivider: showDivider, avatar: { avatar }, text: text, trailing: trailing)
-    }
-
-    private func row<Content: View>(@ViewBuilder text: () -> Content) -> some View {
-        SlotRow(showDivider: showDivider, avatar: { avatar }, text: text)
-    }
-
     private var avatar: some View {
-        // The initial repeats the name, so VoiceOver skips it.
         TtcAvatar(
             uiState.initial,
             color: uiState.tone.toColorRole(),
@@ -305,6 +259,42 @@ fileprivate struct PlayerRow: View {
             }
         }
     }
+
+    var body: some View {
+        // If the invitee has a phone number, include a "More" button and make the row tappable.
+        if let inviteePhone = uiState.inviteePhone {
+            SlotRow(
+                showDivider: showDivider,
+                avatar: { avatar },
+                text: {
+                    nameAndStatus
+                        .accessibilityElement(children: .combine)
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityAction { onInviteeClick(inviteePhone) }
+                },
+                trailing: {
+                    Button(action: { onInviteeClick(inviteePhone) }) {
+                        Image(SfSymbol.ellipsisCircle)
+                            .foregroundStyle(theme.colorScheme.onSurfaceVariant)
+                            .frame(width: GameDetailsDefaults.moreButtonSize, height: GameDetailsDefaults.moreButtonSize)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(
+                        LocalizedText(resource: GMR.strings().game_details_response_more, args: [uiState.name]).localized()
+                    )
+                }
+            )
+            .contentShape(Rectangle())
+            .onTapGesture { onInviteeClick(inviteePhone) }
+        } else {
+            SlotRow(
+                showDivider: showDivider,
+                avatar: { avatar },
+                text: { nameAndStatus }
+            )
+        }
+    }
 }
 
 fileprivate struct EmptySlotRow: View {
@@ -317,13 +307,15 @@ fileprivate struct EmptySlotRow: View {
     }
 
     var body: some View {
-        SlotRow(showDivider: showDivider) {
-            TtcAvatar(placeholder: .empty, size: GameDetailsDefaults.avatarSize)
-        } text: {
-            Text(GMR.strings().game_details_empty_slot.localized())
-                .font(.body)
-                .foregroundStyle(theme.colorScheme.onSurfaceVariant)
-        }
+        SlotRow(
+            showDivider: showDivider,
+            avatar: { TtcAvatar(placeholder: .empty, size: GameDetailsDefaults.avatarSize) },
+            text: {
+                Text(GMR.strings().game_details_empty_slot.localized())
+                    .font(.body)
+                    .foregroundStyle(theme.colorScheme.onSurfaceVariant)
+            }
+        )
     }
 }
 
