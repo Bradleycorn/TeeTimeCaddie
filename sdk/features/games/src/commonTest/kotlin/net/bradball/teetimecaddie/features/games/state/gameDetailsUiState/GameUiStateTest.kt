@@ -44,8 +44,8 @@ class GameUiStateTest {
                 time = "9:00 AM",
                 filledCount = LocalizedText(GMR.strings.game_details_filled_count, listOf("2", "4")),
                 players = listOf(
-                    TeeTimePlayerRowUiState(initial = "B", name = "brad Ball", tone = AvatarTone.SECONDARY, status = TeeTimePlayerStatus.ORGANIZER),
-                    TeeTimePlayerRowUiState(initial = "D", name = "Dana Park", tone = AvatarTone.forName("Dana Park"), status = TeeTimePlayerStatus.CONFIRMED),
+                    TeeTimePlayerRowUiState(id = organizer.phone, initial = "B", name = "brad Ball", tone = AvatarTone.SECONDARY, status = TeeTimePlayerStatus.ORGANIZER),
+                    TeeTimePlayerRowUiState(id = guest.phone, initial = "D", name = "Dana Park", tone = AvatarTone.forName("Dana Park"), status = TeeTimePlayerStatus.CONFIRMED),
                 ),
                 openSlots = 2
             ),
@@ -61,10 +61,10 @@ class GameUiStateTest {
 
         assertEquals(
             listOf(
-                TeeTimePlayerRowUiState(initial = "B", name = "brad Ball", tone = AvatarTone.SECONDARY, status = TeeTimePlayerStatus.ORGANIZER),
-                TeeTimePlayerRowUiState(initial = "D", name = "Dana Park", tone = AvatarTone.forName("Dana Park"), status = TeeTimePlayerStatus.CONFIRMED),
-                TeeTimePlayerRowUiState(initial = "M", name = "matt Chen", tone = AvatarTone.forName("matt Chen"), status = TeeTimePlayerStatus.INVITED, inviteePhone = "4155550188"),
-                TeeTimePlayerRowUiState(initial = "J", name = "Jeff Morrison", tone = AvatarTone.forName("Jeff Morrison"), status = TeeTimePlayerStatus.INVITED, inviteePhone = "4155550188"),
+                TeeTimePlayerRowUiState(id = organizer.phone, initial = "B", name = "brad Ball", tone = AvatarTone.SECONDARY, status = TeeTimePlayerStatus.ORGANIZER),
+                TeeTimePlayerRowUiState(id = guest.phone, initial = "D", name = "Dana Park", tone = AvatarTone.forName("Dana Park"), status = TeeTimePlayerStatus.CONFIRMED),
+                TeeTimePlayerRowUiState(id = "4155550188", initial = "M", name = "matt Chen", tone = AvatarTone.forName("matt Chen"), status = TeeTimePlayerStatus.INVITED, canRsvp = true),
+                TeeTimePlayerRowUiState(id = "4155550188", initial = "J", name = "Jeff Morrison", tone = AvatarTone.forName("Jeff Morrison"), status = TeeTimePlayerStatus.INVITED, canRsvp = true),
             ),
             teeTime.players
         )
@@ -361,9 +361,9 @@ class GameUiStateTest {
             teeTimes = listOf(GameTeeTime(time = LocalTime(9, 0), slots = 4, players = listOf(organizer, guest)))
         ).organizerView().teeTimes.single().players
 
-        assertEquals(listOf(null, null, samViewer.phone), organizerRows.map { it.inviteePhone })
-        assertEquals(listOf(false, false, true), organizerRows.map { it.canRecordResponse })
-        assertTrue(invitedGame.inviteeView(samViewer).teeTimes.single().players.none { it.canRecordResponse })
+        assertEquals(listOf(organizer.phone, guest.phone, samViewer.phone), organizerRows.map { it.id })
+        assertEquals(listOf(false, false, true), organizerRows.map { it.canRsvp })
+        assertTrue(invitedGame.inviteeView(samViewer).teeTimes.single().players.none { it.canRsvp })
     }
 
     @Test

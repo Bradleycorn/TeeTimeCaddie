@@ -262,17 +262,16 @@ private fun PlayerRow(
     onInviteeClick: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val inviteePhone = uiState.inviteePhone
     SlotRow(
         showDivider = showDivider,
-        modifier = if (inviteePhone != null) {
-            modifier.clickable { onInviteeClick(inviteePhone) }
+        modifier = if (uiState.canRsvp) {
+            modifier.clickable { onInviteeClick(uiState.id) }
         } else {
             modifier
         },
-        trailing = inviteePhone?.let { phone ->
+        trailing = if (uiState.canRsvp) {
             {
-                IconButton(onClick = { onInviteeClick(phone) }) {
+                IconButton(onClick = { onInviteeClick(uiState.id) }) {
                     Icon(
                         painter = TtcIcons.MORE_VERT.painter,
                         contentDescription = stringResource(
@@ -282,6 +281,8 @@ private fun PlayerRow(
                     )
                 }
             }
+        } else {
+            null
         },
         avatar = {
             TtcAvatar(

@@ -215,7 +215,7 @@ fileprivate struct TeeTimeCard: View {
 }
 
 /// One person on the roster. In the organizer's view, an invitee who hasn't answered can be tapped,
-/// or their "more" button, to record their answer.
+/// anywhere on the row or on their "more" button, to record their answer.
 fileprivate struct PlayerRow: View {
     @EnvironmentObject private var theme: AppTheme
 
@@ -229,59 +229,69 @@ fileprivate struct PlayerRow: View {
         self.onInviteeClick = onInviteeClick
     }
 
-    var body: some View {
-        if let inviteePhone = uiState.inviteePhone {
-            Button(action: { onInviteeClick(inviteePhone) }) {
-                row(trailing: moreButton(inviteePhone: inviteePhone))
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-        } else {
-            row(trailing: EmptyView())
-        }
-    }
-
-    private func moreButton(inviteePhone: String) -> some View {
-        Button(action: { onInviteeClick(inviteePhone) }) {
-            // iOS's "more options" symbol, where Android shows Material's vertical ⋮.
-            Image(SfSymbol.ellipsisCircle)
-                .foregroundStyle(theme.colorScheme.onSurfaceVariant)
-                .frame(width: GameDetailsDefaults.moreButtonSize, height: GameDetailsDefaults.moreButtonSize)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(
-            LocalizedText(resource: GMR.strings().game_details_response_more, args: [uiState.name]).localized()
+    private var avatar: some View {
+        TtcAvatar(
+            uiState.initial,
+            color: uiState.tone.toColorRole(),
+            size: GameDetailsDefaults.avatarSize
         )
+        .accessibilityHidden(true)
     }
 
-    private func row<Trailing: View>(trailing: Trailing) -> some View {
-        SlotRow(showDivider: showDivider, trailing: trailing) {
-            TtcAvatar(
-                uiState.initial,
-                color: uiState.tone.toColorRole(),
-                size: GameDetailsDefaults.avatarSize
-            )
-        } text: {
-            VStack(alignment: .leading, spacing: GameDetailsDefaults.nameStatusSpacing) {
-                Text(uiState.viewerName?.localized() ?? uiState.name)
-                    .font(.body.weight(.medium))
-                    .foregroundStyle(theme.colorScheme.onSurface)
-                switch uiState.status {
-                case .organizer:
-                    Text(GMR.strings().game_details_organizer_label.localized())
-                        .font(.caption)
-                        .foregroundStyle(theme.colorScheme.secondary)
-                case .invited:
-                    Text(GMR.strings().game_details_invited_label.localized())
-                        .font(.caption)
-                        .foregroundStyle(theme.colorScheme.onSurfaceVariant)
-                case .confirmed:
-                    Text(GMR.strings().game_details_confirmed_label.localized())
-                        .font(.caption)
-                        .foregroundStyle(theme.colorScheme.tertiary)
-                }
+    private var nameAndStatus: some View {
+        VStack(alignment: .leading, spacing: GameDetailsDefaults.nameStatusSpacing) {
+            Text(uiState.viewerName?.localized() ?? uiState.name)
+                .font(.body.weight(.medium))
+                .foregroundStyle(theme.colorScheme.onSurface)
+            switch uiState.status {
+            case .organizer:
+                Text(GMR.strings().game_details_organizer_label.localized())
+                    .font(.caption)
+                    .foregroundStyle(theme.colorScheme.secondary)
+            case .invited:
+                Text(GMR.strings().game_details_invited_label.localized())
+                    .font(.caption)
+                    .foregroundStyle(theme.colorScheme.onSurfaceVariant)
+            case .confirmed:
+                Text(GMR.strings().game_details_confirmed_label.localized())
+                    .font(.caption)
+                    .foregroundStyle(theme.colorScheme.tertiary)
             }
+        }
+    }
+
+    var body: some View {
+        if uiState.canRsvp {
+            SlotRow(
+                showDivider: showDivider,
+                avatar: { avatar },
+                text: {
+                    nameAndStatus
+                        .accessibilityElement(children: .combine)
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityAction { onInviteeClick(uiState.id) }
+                },
+                trailing: {
+                    Button(action: { onInviteeClick(uiState.id) }) {
+                        Image(SfSymbol.ellipsisCircle)
+                            .foregroundStyle(theme.colorScheme.onSurfaceVariant)
+                            .frame(width: GameDetailsDefaults.moreButtonSize, height: GameDetailsDefaults.moreButtonSize)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(
+                        LocalizedText(resource: GMR.strings().game_details_response_more, args: [uiState.name]).localized()
+                    )
+                }
+            )
+            .contentShape(Rectangle())
+            .onTapGesture { onInviteeClick(uiState.id) }
+        } else {
+            SlotRow(
+                showDivider: showDivider,
+                avatar: { avatar },
+                text: { nameAndStatus }
+            )
         }
     }
 }
@@ -296,18 +306,20 @@ fileprivate struct EmptySlotRow: View {
     }
 
     var body: some View {
-        SlotRow(showDivider: showDivider, trailing: EmptyView()) {
-            TtcAvatar(placeholder: .empty, size: GameDetailsDefaults.avatarSize)
-        } text: {
-            Text(GMR.strings().game_details_empty_slot.localized())
-                .font(.body)
-                .foregroundStyle(theme.colorScheme.onSurfaceVariant)
-        }
+        SlotRow(
+            showDivider: showDivider,
+            avatar: { TtcAvatar(placeholder: .empty, size: GameDetailsDefaults.avatarSize) },
+            text: {
+                Text(GMR.strings().game_details_empty_slot.localized())
+                    .font(.body)
+                    .foregroundStyle(theme.colorScheme.onSurfaceVariant)
+            }
+        )
     }
 }
 
-/// The layout every slot row shares: the avatar, then the text and a `trailing` control (an
-/// `EmptyView` for none), with an optional divider beneath them.
+/// The layout every slot row shares: the avatar, then the text and an optional `trailing` control,
+/// with an optional divider beneath them.
 ///
 /// The row's vertical padding sits inside the text column rather than on the row, so the divider runs
 /// along the row's bottom edge and starts exactly where the text does, with no inset to keep in sync.
@@ -321,14 +333,14 @@ fileprivate struct SlotRow<Avatar: View, Content: View, Trailing: View>: View {
 
     init(
         showDivider: Bool,
-        trailing: Trailing,
         @ViewBuilder avatar: () -> Avatar,
-        @ViewBuilder text: () -> Content
+        @ViewBuilder text: () -> Content,
+        @ViewBuilder trailing: () -> Trailing
     ) {
         self.showDivider = showDivider
-        self.trailing = trailing
         self.avatar = avatar()
         self.text = text()
+        self.trailing = trailing()
     }
 
     var body: some View {
@@ -351,6 +363,17 @@ fileprivate struct SlotRow<Avatar: View, Content: View, Trailing: View>: View {
             }
         }
         .padding(.leading, GameDetailsDefaults.horizontalPadding)
+    }
+}
+
+extension SlotRow where Trailing == EmptyView {
+    /// A row with no trailing control.
+    init(
+        showDivider: Bool,
+        @ViewBuilder avatar: () -> Avatar,
+        @ViewBuilder text: () -> Content
+    ) {
+        self.init(showDivider: showDivider, avatar: avatar, text: text, trailing: { EmptyView() })
     }
 }
 
