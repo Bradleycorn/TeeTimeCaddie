@@ -261,8 +261,7 @@ fileprivate struct PlayerRow: View {
     }
 
     var body: some View {
-        // If the invitee has a phone number, include a "More" button and make the row tappable.
-        if let inviteePhone = uiState.inviteePhone {
+        if uiState.canRsvp {
             SlotRow(
                 showDivider: showDivider,
                 avatar: { avatar },
@@ -270,10 +269,10 @@ fileprivate struct PlayerRow: View {
                     nameAndStatus
                         .accessibilityElement(children: .combine)
                         .accessibilityAddTraits(.isButton)
-                        .accessibilityAction { onInviteeClick(inviteePhone) }
+                        .accessibilityAction { onInviteeClick(uiState.id) }
                 },
                 trailing: {
-                    Button(action: { onInviteeClick(inviteePhone) }) {
+                    Button(action: { onInviteeClick(uiState.id) }) {
                         Image(SfSymbol.ellipsisCircle)
                             .foregroundStyle(theme.colorScheme.onSurfaceVariant)
                             .frame(width: GameDetailsDefaults.moreButtonSize, height: GameDetailsDefaults.moreButtonSize)
@@ -286,7 +285,7 @@ fileprivate struct PlayerRow: View {
                 }
             )
             .contentShape(Rectangle())
-            .onTapGesture { onInviteeClick(inviteePhone) }
+            .onTapGesture { onInviteeClick(uiState.id) }
         } else {
             SlotRow(
                 showDivider: showDivider,

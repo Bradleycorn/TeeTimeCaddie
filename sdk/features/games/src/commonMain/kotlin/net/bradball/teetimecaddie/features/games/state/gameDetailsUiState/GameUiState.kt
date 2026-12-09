@@ -96,6 +96,7 @@ fun Game.toUiState(viewer: Player, respondingFor: String? = null): GameUiState? 
     fun GamePlayer.toRow(): TeeTimePlayerRowUiState {
         val organizedGame = playerId == organizerId
         return TeeTimePlayerRowUiState(
+            id = phone,
             initial = initial,
             name = name,
             tone = if (organizedGame) AvatarTone.SECONDARY else AvatarTone.forName(name),
@@ -116,12 +117,13 @@ fun Game.toUiState(viewer: Player, respondingFor: String? = null): GameUiState? 
         val invited = if (index == 0) {
             pending.map {
                 TeeTimePlayerRowUiState(
+                    id = it.phone,
                     initial = it.initial,
                     name = it.name,
                     tone = it.avatarTone,
                     status = TeeTimePlayerStatus.INVITED,
                     viewerName = viewerName.takeIf { _ -> it.phone == viewerPhone },
-                    inviteePhone = it.phone.takeIf { isOrganizer }
+                    canRsvp = isOrganizer
                 )
             }
         } else {

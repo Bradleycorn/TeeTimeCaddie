@@ -100,7 +100,7 @@ final class GameDetailsViewModel {
     /// The organizer tapped an invitee who hasn't answered, or their "more" button: opens the sheet
     /// for recording their answer.
     ///
-    /// - Parameter inviteePhone: The row's `inviteePhone`.
+    /// - Parameter inviteePhone: The row's `id`.
     func onInviteeClick(inviteePhone: String) {
         eventManager.logEvent(event: AnalyticsEvent.InviteeRowClick.shared)
         respondingFor = inviteePhone

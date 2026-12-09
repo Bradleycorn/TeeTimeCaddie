@@ -99,7 +99,7 @@ class GameDetailsViewModel @AssistedInject constructor(
      * The organizer tapped an invitee who hasn't answered, or their ⋮: opens the sheet for
      * recording their answer.
      *
-     * @param inviteePhone The row's `inviteePhone`.
+     * @param inviteePhone The row's `id`.
      */
     fun onInviteeClick(inviteePhone: String) {
         eventManager.logEvent(AnalyticsEvent.InviteeRowClick)
