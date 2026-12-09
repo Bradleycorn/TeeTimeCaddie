@@ -215,7 +215,7 @@ fileprivate struct TeeTimeCard: View {
 }
 
 /// One person on the roster. In the organizer's view, an invitee who hasn't answered can be tapped,
-/// or their "more" button, to record their answer.
+/// anywhere on the row or on their "more" button, to record their answer.
 fileprivate struct PlayerRow: View {
     @EnvironmentObject private var theme: AppTheme
 
@@ -231,13 +231,20 @@ fileprivate struct PlayerRow: View {
 
     var body: some View {
         if let inviteePhone = uiState.inviteePhone {
-            Button(action: { onInviteeClick(inviteePhone) }) {
-                row(trailing: moreButton(inviteePhone: inviteePhone))
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
+            // The row is a tappable layout, not a Button, so the "more" button inside it stays its own
+            // control. VoiceOver stops on the player, read as a button, and then on "more", as TalkBack
+            // does on Android.
+            row(
+                text: nameAndStatus
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityAction { onInviteeClick(inviteePhone) },
+                trailing: moreButton(inviteePhone: inviteePhone)
+            )
+            .contentShape(Rectangle())
+            .onTapGesture { onInviteeClick(inviteePhone) }
         } else {
-            row(trailing: EmptyView())
+            row(text: nameAndStatus, trailing: EmptyView())
         }
     }
 
@@ -255,32 +262,38 @@ fileprivate struct PlayerRow: View {
         )
     }
 
-    private func row<Trailing: View>(trailing: Trailing) -> some View {
+    private func row<Content: View, Trailing: View>(text: Content, trailing: Trailing) -> some View {
         SlotRow(showDivider: showDivider, trailing: trailing) {
+            // The initial repeats the name, so VoiceOver skips it.
             TtcAvatar(
                 uiState.initial,
                 color: uiState.tone.toColorRole(),
                 size: GameDetailsDefaults.avatarSize
             )
+            .accessibilityHidden(true)
         } text: {
-            VStack(alignment: .leading, spacing: GameDetailsDefaults.nameStatusSpacing) {
-                Text(uiState.viewerName?.localized() ?? uiState.name)
-                    .font(.body.weight(.medium))
-                    .foregroundStyle(theme.colorScheme.onSurface)
-                switch uiState.status {
-                case .organizer:
-                    Text(GMR.strings().game_details_organizer_label.localized())
-                        .font(.caption)
-                        .foregroundStyle(theme.colorScheme.secondary)
-                case .invited:
-                    Text(GMR.strings().game_details_invited_label.localized())
-                        .font(.caption)
-                        .foregroundStyle(theme.colorScheme.onSurfaceVariant)
-                case .confirmed:
-                    Text(GMR.strings().game_details_confirmed_label.localized())
-                        .font(.caption)
-                        .foregroundStyle(theme.colorScheme.tertiary)
-                }
+            text
+        }
+    }
+
+    private var nameAndStatus: some View {
+        VStack(alignment: .leading, spacing: GameDetailsDefaults.nameStatusSpacing) {
+            Text(uiState.viewerName?.localized() ?? uiState.name)
+                .font(.body.weight(.medium))
+                .foregroundStyle(theme.colorScheme.onSurface)
+            switch uiState.status {
+            case .organizer:
+                Text(GMR.strings().game_details_organizer_label.localized())
+                    .font(.caption)
+                    .foregroundStyle(theme.colorScheme.secondary)
+            case .invited:
+                Text(GMR.strings().game_details_invited_label.localized())
+                    .font(.caption)
+                    .foregroundStyle(theme.colorScheme.onSurfaceVariant)
+            case .confirmed:
+                Text(GMR.strings().game_details_confirmed_label.localized())
+                    .font(.caption)
+                    .foregroundStyle(theme.colorScheme.tertiary)
             }
         }
     }
