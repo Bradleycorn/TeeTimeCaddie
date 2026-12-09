@@ -234,17 +234,18 @@ fileprivate struct PlayerRow: View {
             // The row is a tappable layout, not a Button, so the "more" button inside it stays its own
             // control. VoiceOver stops on the player, read as a button, and then on "more", as TalkBack
             // does on Android.
-            row(
-                text: nameAndStatus
+            row {
+                nameAndStatus
                     .accessibilityElement(children: .combine)
                     .accessibilityAddTraits(.isButton)
-                    .accessibilityAction { onInviteeClick(inviteePhone) },
-                trailing: moreButton(inviteePhone: inviteePhone)
-            )
+                    .accessibilityAction { onInviteeClick(inviteePhone) }
+            } trailing: {
+                moreButton(inviteePhone: inviteePhone)
+            }
             .contentShape(Rectangle())
             .onTapGesture { onInviteeClick(inviteePhone) }
         } else {
-            row(text: nameAndStatus, trailing: EmptyView())
+            row { nameAndStatus }
         }
     }
 
@@ -262,18 +263,25 @@ fileprivate struct PlayerRow: View {
         )
     }
 
-    private func row<Content: View, Trailing: View>(text: Content, trailing: Trailing) -> some View {
-        SlotRow(showDivider: showDivider, trailing: trailing) {
-            // The initial repeats the name, so VoiceOver skips it.
-            TtcAvatar(
-                uiState.initial,
-                color: uiState.tone.toColorRole(),
-                size: GameDetailsDefaults.avatarSize
-            )
-            .accessibilityHidden(true)
-        } text: {
-            text
-        }
+    private func row<Content: View, Trailing: View>(
+        @ViewBuilder text: () -> Content,
+        @ViewBuilder trailing: () -> Trailing
+    ) -> some View {
+        SlotRow(showDivider: showDivider, avatar: { avatar }, text: text, trailing: trailing)
+    }
+
+    private func row<Content: View>(@ViewBuilder text: () -> Content) -> some View {
+        SlotRow(showDivider: showDivider, avatar: { avatar }, text: text)
+    }
+
+    private var avatar: some View {
+        // The initial repeats the name, so VoiceOver skips it.
+        TtcAvatar(
+            uiState.initial,
+            color: uiState.tone.toColorRole(),
+            size: GameDetailsDefaults.avatarSize
+        )
+        .accessibilityHidden(true)
     }
 
     private var nameAndStatus: some View {
@@ -309,7 +317,7 @@ fileprivate struct EmptySlotRow: View {
     }
 
     var body: some View {
-        SlotRow(showDivider: showDivider, trailing: EmptyView()) {
+        SlotRow(showDivider: showDivider) {
             TtcAvatar(placeholder: .empty, size: GameDetailsDefaults.avatarSize)
         } text: {
             Text(GMR.strings().game_details_empty_slot.localized())
@@ -319,8 +327,8 @@ fileprivate struct EmptySlotRow: View {
     }
 }
 
-/// The layout every slot row shares: the avatar, then the text and a `trailing` control (an
-/// `EmptyView` for none), with an optional divider beneath them.
+/// The layout every slot row shares: the avatar, then the text and an optional `trailing` control,
+/// with an optional divider beneath them.
 ///
 /// The row's vertical padding sits inside the text column rather than on the row, so the divider runs
 /// along the row's bottom edge and starts exactly where the text does, with no inset to keep in sync.
@@ -334,14 +342,14 @@ fileprivate struct SlotRow<Avatar: View, Content: View, Trailing: View>: View {
 
     init(
         showDivider: Bool,
-        trailing: Trailing,
         @ViewBuilder avatar: () -> Avatar,
-        @ViewBuilder text: () -> Content
+        @ViewBuilder text: () -> Content,
+        @ViewBuilder trailing: () -> Trailing
     ) {
         self.showDivider = showDivider
-        self.trailing = trailing
         self.avatar = avatar()
         self.text = text()
+        self.trailing = trailing()
     }
 
     var body: some View {
@@ -364,6 +372,17 @@ fileprivate struct SlotRow<Avatar: View, Content: View, Trailing: View>: View {
             }
         }
         .padding(.leading, GameDetailsDefaults.horizontalPadding)
+    }
+}
+
+extension SlotRow where Trailing == EmptyView {
+    /// A row with no trailing control.
+    init(
+        showDivider: Bool,
+        @ViewBuilder avatar: () -> Avatar,
+        @ViewBuilder text: () -> Content
+    ) {
+        self.init(showDivider: showDivider, avatar: avatar, text: text, trailing: { EmptyView() })
     }
 }
 
