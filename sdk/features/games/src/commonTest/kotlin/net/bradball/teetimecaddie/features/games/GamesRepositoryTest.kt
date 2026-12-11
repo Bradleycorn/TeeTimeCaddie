@@ -62,7 +62,7 @@ class GamesRepositoryTest {
     private var lookupFailure: TeeTimeCaddieException? = null
 
     private fun TestScope.repository(storage: FakeGameStorage) =
-        GamesRepositoryImpl(eventManager, storage, backgroundScope) { phone ->
+        GamesRepositoryImpl(eventManager, storage, backgroundScope, signedInPlayerId = { dana.id }) { phone ->
             lookedUpPhones += phone
             lookupFailure?.let { TtcLookup.Failure(it) } ?: TtcLookup.Success(playersByPhone[phone])
         }
@@ -397,7 +397,10 @@ class GamesRepositoryTest {
     ).also { it.id = id }
 
     private suspend fun GamesRepositoryImpl.gameIds(player: Player) =
-        observeGames(player).first().map { it.id }
+        observeGames(player).first().games().map { it.id }
+
+    private fun TtcResult<List<Game>>.games(): List<Game> =
+        assertIs<TtcResult.Success<List<Game>>>(this).data
 
     @Test
     fun observeGames_findsAnInvitationByPhoneEvenWithoutAPlayerIdOnTheInvitee() = runTest {
@@ -463,11 +466,13 @@ class GamesRepositoryTest {
         val storage = FakeGameStorage().apply {
             seed(storedGame(id = "today"), storedGame(id = "tomorrow", date = gameDate.plus(DatePeriod(days = 1))))
         }
-        val repo = GamesRepositoryImpl(eventManager, storage, backgroundScope, dates) { TtcLookup.Success(null) }
+        val repo = GamesRepositoryImpl(eventManager, storage, backgroundScope, dates, { dana.id }) {
+            TtcLookup.Success(null)
+        }
 
         val emissions = mutableListOf<List<String>>()
         val collecting = launch(UnconfinedTestDispatcher(testScheduler)) {
-            repo.observeGames(dana).collect { games -> emissions += games.map { it.id } }
+            repo.observeGames(dana).collect { result -> emissions += result.games().map { it.id } }
         }
         dates.value = gameDate.plus(DatePeriod(days = 1))
         collecting.cancel()
@@ -486,12 +491,28 @@ class GamesRepositoryTest {
     }
 
     @Test
-    fun observeGames_endsQuietlyWhenTheGamesCantBeRead() = runTest {
-        val storage = FakeGameStorage().apply { failure = IllegalStateException("offline") }
+    fun observeGames_reportsLoadFailedAndEndsWhenTheGamesCantBeRead() = runTest {
+        val storage = FakeGameStorage().apply { failure = IllegalStateException("no index") }
 
         val emissions = repository(storage).observeGames(dana).toList()
 
-        assertTrue(emissions.isEmpty())
+        val failure = assertIs<TtcResult.Failure>(emissions.single())
+        val error = assertIs<GameException>(failure.error)
+        assertEquals(GameErrors.LOAD_FAILED, error.error)
+        // Compared by message: coroutines' stack-trace recovery can hand the catch a copy.
+        assertEquals("no index", assertIs<IllegalStateException>(error.cause).message)
+    }
+
+    @Test
+    fun observeGames_reportsLoadFailedForAPlayerWhoHasSignedOut() = runTest {
+        val storage = FakeGameStorage().apply { failure = IllegalStateException("permission denied") }
+        val repo = GamesRepositoryImpl(eventManager, storage, backgroundScope, signedInPlayerId = { null }) {
+            TtcLookup.Success(null)
+        }
+
+        val emissions = repo.observeGames(dana).toList()
+
+        assertIs<TtcResult.Failure>(emissions.single())
     }
 
     @Test

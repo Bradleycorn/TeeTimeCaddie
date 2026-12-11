@@ -47,6 +47,7 @@ class TeeTimeCaddieSdk private constructor(useLocalResources: Boolean, private v
             eventManager,
             storageModule.provideGameStorage(),
             sdkScope,
+            signedInPlayerId = { authRepository.currentUser?.id },
             findPlayerByPhone = playerRepository::findPlayerByPhone
         )
     }
