@@ -4,12 +4,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import net.bradball.teetimecaddie.android.feature.games.common.showInviteAnswer
 import net.bradball.teetimecaddie.android.feature.games.common.signedInViewer
@@ -31,9 +34,14 @@ class GamesListViewModel @Inject constructor(
     private val messenger: TtcMessenger,
 ) : ViewModel() {
 
+    // Bumped by onRetry. Declared before uiState, which reads it as it's built.
+    private val retries = MutableStateFlow(0)
+
     @OptIn(ExperimentalCoroutinesApi::class)
     val uiState: StateFlow<GamesListUiState> = sessionState
         .signedInViewer()
+        // Each retry follows the games again from the start, so the tab shows Loading first.
+        .combine(retries) { player, _ -> player }
         .flatMapLatest { player ->
             if (player == null) {
                 flowOf(GamesListUiState.Loading)
@@ -61,6 +69,12 @@ class GamesListViewModel @Inject constructor(
     /** Records a tap on a game. Navigating to it is the screen's job. */
     fun onGameClick() {
         eventManager.logEvent(AnalyticsEvent.GameListItemClick)
+    }
+
+    /** Tries to load the games again after they couldn't be read. */
+    fun onRetry() {
+        eventManager.logEvent(AnalyticsEvent.GamesListRetryClick)
+        retries.update { it + 1 }
     }
 
     /**

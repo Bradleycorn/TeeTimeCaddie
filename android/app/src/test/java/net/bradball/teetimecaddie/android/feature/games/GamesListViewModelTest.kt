@@ -103,6 +103,48 @@ class GamesListViewModelTest {
     }
 
     @Test
+    fun showsTheErrorWhenTheFirstLoadFails() = runTest {
+        val repository = FakeGamesRepository(previewGame).apply { gamesFailure = GameErrors.LOAD_FAILED }
+        val viewModel = viewModel(repository)
+        collect(viewModel)
+
+        assertEquals(GamesListUiState.Error, viewModel.uiState.value)
+    }
+
+    @Test
+    fun retryLoadsTheGamesOnceTheyCanBeRead() = runTest {
+        val repository = FakeGamesRepository(previewGame).apply { gamesFailure = GameErrors.LOAD_FAILED }
+        val viewModel = viewModel(repository)
+        collect(viewModel)
+
+        repository.gamesFailure = null
+        viewModel.onRetry()
+
+        assertEquals(listOf(previewGame).toGamesListUiState(previewPlayer), viewModel.uiState.value)
+    }
+
+    @Test
+    fun aRetryThatFailsAgainShowsTheErrorAgain() = runTest {
+        val repository = FakeGamesRepository(previewGame).apply { gamesFailure = GameErrors.LOAD_FAILED }
+        val viewModel = viewModel(repository)
+        collect(viewModel)
+
+        viewModel.onRetry()
+
+        assertEquals(2, repository.gamesSubscriptions)
+        assertEquals(GamesListUiState.Error, viewModel.uiState.value)
+    }
+
+    @Test
+    fun retryIsLogged() {
+        val viewModel = viewModel(FakeGamesRepository())
+
+        viewModel.onRetry()
+
+        assertEquals(listOf(AnalyticsEvent.GamesListRetryClick), analytics.events)
+    }
+
+    @Test
     fun addGameClickIsLoggedWithItsSource() {
         val viewModel = viewModel(FakeGamesRepository())
 
