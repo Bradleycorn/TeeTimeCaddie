@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import net.bradball.teetimecaddie.android.feature.auth.common.AuthMessage
 import net.bradball.teetimecaddie.android.ui.common.feedback.TtcMessenger
+import net.bradball.teetimecaddie.core.analytics.AnalyticsEvent.AbandonedRegistration
 import net.bradball.teetimecaddie.core.extensions.PHONE_NUMBER_LENGTH
 import net.bradball.teetimecaddie.core.extensions.isValidPhoneNumber
 import net.bradball.teetimecaddie.core.extensions.toPhoneDigits
@@ -134,7 +135,7 @@ class CreateAccountViewModel @AssistedInject constructor(
      *
      * Abandons the half-made account and returns to the credentials screen — see [abandonSignUp].
      */
-    fun onMessageAction() = abandonSignUp(reason = ABANDON_PHONE_IN_USE)
+    fun onMessageAction() = abandonSignUp(reason = AbandonedRegistration.Reason.PHONE_IN_USE)
 
     /**
      * Abandons sign-up, deleting the account that has no profile.
@@ -142,8 +143,10 @@ class CreateAccountViewModel @AssistedInject constructor(
      * Not launched here, and not `suspend`: [SessionManager.abandonSignUp] owns the scope this runs
      * in, precisely because the back press that calls it is the same event that clears this
      * ViewModel. Returns immediately; the screen is free to pop.
+     *
+     * @param reason How the person left, logged with the abandonment. Backing out by default.
      */
-    fun abandonSignUp(reason: String = ABANDON_BACK) {
+    fun abandonSignUp(reason: AbandonedRegistration.Reason = AbandonedRegistration.Reason.BACK) {
         sessionManager.abandonSignUp(reason)
     }
 
@@ -165,11 +168,6 @@ class CreateAccountViewModel @AssistedInject constructor(
                 phoneError = (error as? PlayerException)?.inlineMessage,
             )
         }
-    }
-
-    private companion object {
-        const val ABANDON_BACK = "back"
-        const val ABANDON_PHONE_IN_USE = "phone_in_use"
     }
 }
 
