@@ -8,6 +8,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import net.bradball.teetimecaddie.core.analytics.AnalyticsEvent
+import net.bradball.teetimecaddie.core.analytics.AnalyticsEvent.AbandonedRegistration
 import net.bradball.teetimecaddie.core.analytics.EventManager
 import net.bradball.teetimecaddie.core.models.Player
 import net.bradball.teetimecaddie.core.models.TtcResult
@@ -253,7 +254,7 @@ class SessionManagerTest {
     fun abandonSignUp_deletesAnAccountThatNeverGotAProfile() = runTest {
         val auth = FakeAuthRepository(AuthUser("user-4", "abandoned@golf.app"))
 
-        manager(auth).abandonSignUp()
+        manager(auth).abandonSignUp(AbandonedRegistration.Reason.BACK)
         runCurrent()
 
         assertEquals(1, auth.deleteCount)
@@ -267,7 +268,7 @@ class SessionManagerTest {
     fun abandonSignUp_leavesAProvisionedAccountAlone() = runTest {
         val auth = FakeAuthRepository(AuthUser(dana.id, dana.email))
 
-        manager(auth, FakePlayerRepository(dana)).abandonSignUp()
+        manager(auth, FakePlayerRepository(dana)).abandonSignUp(AbandonedRegistration.Reason.BACK)
         runCurrent()
 
         assertEquals(0, auth.deleteCount, "a player with a profile must never be deleted")
@@ -281,7 +282,7 @@ class SessionManagerTest {
         val auth = FakeAuthRepository(AuthUser("user-5", "stale@golf.app"))
         auth.deleteSucceeds = false
 
-        manager(auth).abandonSignUp()
+        manager(auth).abandonSignUp(AbandonedRegistration.Reason.BACK)
         runCurrent()
 
         assertEquals(1, auth.deleteCount)
@@ -296,7 +297,7 @@ class SessionManagerTest {
         val players = FakePlayerRepository(dana)
         players.readFailure = readFailure()
 
-        manager(auth, players).abandonSignUp()
+        manager(auth, players).abandonSignUp(AbandonedRegistration.Reason.BACK)
         runCurrent()
 
         assertEquals(0, auth.deleteCount, "a failed read must never be treated as 'no profile'")
@@ -334,7 +335,7 @@ class SessionManagerTest {
     fun abandonSignUp_withNoUserIsANoOpThatStillSignsOut() = runTest {
         val auth = FakeAuthRepository()
 
-        manager(auth).abandonSignUp()
+        manager(auth).abandonSignUp(AbandonedRegistration.Reason.BACK)
         runCurrent()
 
         assertEquals(0, auth.deleteCount)
@@ -439,7 +440,7 @@ class SessionManagerTest {
         val session = manager(FakeAuthRepository(AuthUser("user-4", "abandoned@golf.app")))
         val events = eventsOf(session)
 
-        session.abandonSignUp()
+        session.abandonSignUp(AbandonedRegistration.Reason.BACK)
         runCurrent()
 
         assertTrue(events.isEmpty())
@@ -464,10 +465,21 @@ class SessionManagerTest {
         val analytics = RecordingEventPlugin()
         val session = manager(FakeAuthRepository(AuthUser("user-4", "abandoned@golf.app")), analytics = analytics)
 
-        session.abandonSignUp("back_pressed")
+        session.abandonSignUp(AbandonedRegistration.Reason.BACK)
         runCurrent()
 
-        assertEquals(listOf(AnalyticsEvent.AbandonedRegistration("back_pressed").name), analytics.events)
+        assertEquals(listOf<AnalyticsEvent>(AbandonedRegistration(AbandonedRegistration.Reason.BACK)), analytics.received)
+    }
+
+    @Test
+    fun abandonSignUp_logsThePhoneInUseReason() = runTest {
+        val analytics = RecordingEventPlugin()
+        val session = manager(FakeAuthRepository(AuthUser("user-4", "abandoned@golf.app")), analytics = analytics)
+
+        session.abandonSignUp(AbandonedRegistration.Reason.PHONE_IN_USE)
+        runCurrent()
+
+        assertEquals(listOf<AnalyticsEvent>(AbandonedRegistration(AbandonedRegistration.Reason.PHONE_IN_USE)), analytics.received)
     }
 
     @Test
