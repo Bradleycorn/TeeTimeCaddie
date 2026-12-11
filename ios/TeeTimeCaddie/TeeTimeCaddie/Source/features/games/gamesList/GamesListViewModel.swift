@@ -14,6 +14,9 @@ final class GamesListViewModel {
 
     private(set) var uiState: any GamesListUiState = GamesListUiStateLoading.shared
 
+    /// Goes up by one on each retry. The screen restarts ``observeGames()`` when it changes.
+    private(set) var loadAttempt = 0
+
     private let gamesRepository: GamesRepository
     private let currentPlayer: () -> Player?
     private let eventManager: EventManager
@@ -40,6 +43,14 @@ final class GamesListViewModel {
         for await result in gamesRepository.observeGames(player: player) {
             uiState = GamesListUiStateKt.updatedWith(uiState, result: result, viewer: player)
         }
+    }
+
+    /// Tries to load the games again after they couldn't be read. The tab shows Loading until the
+    /// screen's restarted ``observeGames()`` hears back.
+    func onRetry() {
+        eventManager.logEvent(event: AnalyticsEvent.GamesListRetryClick.shared)
+        uiState = GamesListUiStateLoading.shared
+        loadAttempt += 1
     }
 
     /// Records a tap on an add control (the + or "Create a game"). Navigating is the screen's job.

@@ -34,10 +34,12 @@ struct GamesListScreen: View {
                 },
                 onAnswerInvite: { invite, accept in
                     Task { await viewModel.onAnswerInvite(invite, accept: accept) }
-                }
+                },
+                onRetry: viewModel.onRetry
             )
         }
-        .task { await viewModel.observeGames() }
+        // A retry changes loadAttempt, which cancels this and follows the games again.
+        .task(id: viewModel.loadAttempt) { await viewModel.observeGames() }
     }
 }
 
@@ -50,28 +52,40 @@ fileprivate struct GamesListContent: View {
     private let onCreateGameClick: () -> Void
     private let onGameClick: (String) -> Void
     private let onAnswerInvite: (InviteRowUiState, Bool) -> Void
+    private let onRetry: () -> Void
 
     /// - Parameter onCreateGameClick: The empty state's "Create a game". The bar's + belongs to the
     ///   navigation layer (`GamesDestinations`), which handles it there.
+    /// - Parameter onRetry: The error's "Try again".
     init(
         uiState: any GamesListUiState,
         onCreateGameClick: @escaping () -> Void,
         onGameClick: @escaping (String) -> Void,
-        onAnswerInvite: @escaping (InviteRowUiState, Bool) -> Void
+        onAnswerInvite: @escaping (InviteRowUiState, Bool) -> Void,
+        onRetry: @escaping () -> Void
     ) {
         self.uiState = uiState
         self.onCreateGameClick = onCreateGameClick
         self.onGameClick = onGameClick
         self.onAnswerInvite = onAnswerInvite
+        self.onRetry = onRetry
     }
 
     var body: some View {
         Group {
             switch onEnum(of: uiState) {
-            // TODO(TTC-226): show GamesListUiState.Error with its own view and a Retry button.
-            case .loading, .error:
+            case .loading:
                 ContentLoadingIndicator()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            case .error(let error):
+                TtcEmptyState(
+                    title: error.title.localized(),
+                    description: error.message.localized()
+                ) {
+                    TtcButton(GMR.strings().games_retry_button.localized(), action: onRetry)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
 
             case .empty:
                 TtcEmptyState(
@@ -222,25 +236,31 @@ fileprivate let previewInvitesOnly = GamesListUiStateContent(
 
 #Preview("Content") {
     TeeTimeCaddieTheme {
-        GamesListContent(uiState: previewContent, onCreateGameClick: {}, onGameClick: { _ in }, onAnswerInvite: { _, _ in })
+        GamesListContent(uiState: previewContent, onCreateGameClick: {}, onGameClick: { _ in }, onAnswerInvite: { _, _ in }, onRetry: {})
     }
 }
 
 #Preview("Invites only") {
     TeeTimeCaddieTheme {
-        GamesListContent(uiState: previewInvitesOnly, onCreateGameClick: {}, onGameClick: { _ in }, onAnswerInvite: { _, _ in })
+        GamesListContent(uiState: previewInvitesOnly, onCreateGameClick: {}, onGameClick: { _ in }, onAnswerInvite: { _, _ in }, onRetry: {})
     }
 }
 
 #Preview("Empty") {
     TeeTimeCaddieTheme {
-        GamesListContent(uiState: GamesListUiStateEmpty.shared, onCreateGameClick: {}, onGameClick: { _ in }, onAnswerInvite: { _, _ in })
+        GamesListContent(uiState: GamesListUiStateEmpty.shared, onCreateGameClick: {}, onGameClick: { _ in }, onAnswerInvite: { _, _ in }, onRetry: {})
+    }
+}
+
+#Preview("Error") {
+    TeeTimeCaddieTheme {
+        GamesListContent(uiState: GamesListUiStateError.shared, onCreateGameClick: {}, onGameClick: { _ in }, onAnswerInvite: { _, _ in }, onRetry: {})
     }
 }
 
 #Preview("Content - Dark") {
     TeeTimeCaddieTheme {
-        GamesListContent(uiState: previewContent, onCreateGameClick: {}, onGameClick: { _ in }, onAnswerInvite: { _, _ in })
+        GamesListContent(uiState: previewContent, onCreateGameClick: {}, onGameClick: { _ in }, onAnswerInvite: { _, _ in }, onRetry: {})
     }
     .preferredColorScheme(.dark)
 }
