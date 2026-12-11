@@ -42,6 +42,35 @@ final class GamesListViewModelTests: XCTestCase {
         ])
     }
 
+    // MARK: Retrying a failed load
+
+    func testRetryIsLogged() {
+        let analytics = RecordingEventManager()
+        let viewModel = GamesListViewModel(
+            gamesRepository: FakeGamesRepository(),
+            currentPlayer: { TestData.organizer },
+            eventManager: analytics.eventManager
+        )
+
+        viewModel.onRetry()
+
+        XCTAssertEqual(analytics.events, [AnalyticsEvent.GamesListRetryClick.shared])
+    }
+
+    func testRetryShowsLoadingAndStartsAnotherLoad() {
+        let viewModel = GamesListViewModel(
+            gamesRepository: FakeGamesRepository(),
+            currentPlayer: { TestData.organizer },
+            eventManager: TestData.eventManager
+        )
+        let attempt = viewModel.loadAttempt
+
+        viewModel.onRetry()
+
+        XCTAssertTrue(viewModel.uiState is GamesListUiStateLoading)
+        XCTAssertEqual(viewModel.loadAttempt, attempt + 1)
+    }
+
     // MARK: Answering invitations
 
     private func invite(id: String = "game-1", course: String = "Pebble Beach") -> InviteRowUiState {
