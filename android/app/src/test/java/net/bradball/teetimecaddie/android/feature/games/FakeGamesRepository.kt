@@ -3,6 +3,8 @@ package net.bradball.teetimecaddie.android.feature.games
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -83,8 +85,25 @@ class FakeGamesRepository(vararg games: Game) : GamesRepository {
         return TtcResult.Success(game)
     }
 
-    override fun observeGames(player: Player): Flow<List<Game>> = games.map { all ->
-        all.filter { it.holdsSlot(player.id) || it.inviteeFor(player.phone) != null }
+    /**
+     * When set, [observeGames] emits this failure and ends, as the SDK does when the games can't be
+     * read. Read as each subscription starts, so a test can clear it before a retry.
+     */
+    var gamesFailure: GameErrors? = null
+
+    /** How many times [observeGames] has been collected. */
+    var gamesSubscriptions = 0
+        private set
+
+    override fun observeGames(player: Player): Flow<TtcResult<List<Game>>> = flow {
+        gamesSubscriptions++
+        gamesFailure?.let {
+            emit(TtcResult.Failure(GameException(it)))
+            return@flow
+        }
+        emitAll(games.map { all ->
+            TtcResult.Success(all.filter { it.holdsSlot(player.id) || it.inviteeFor(player.phone) != null })
+        })
     }
 
     /** Each game id [observeGame] was asked for, in order. */

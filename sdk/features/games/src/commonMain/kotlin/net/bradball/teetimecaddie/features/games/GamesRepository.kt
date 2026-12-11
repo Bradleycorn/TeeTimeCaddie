@@ -33,8 +33,7 @@ import net.bradball.teetimecaddie.core.models.TtcResult
 /**
  * Games: publishing them, reading them back, and recording answers to their invitations.
  *
- * Takes players as parameters and knows nothing about who is signed in — that is
- * `SessionManager`'s concern.
+ * Takes players as parameters. Who is signed in is `SessionManager`'s concern.
  *
  * **Nothing here throws.** Failures come back as [TtcResult.Failure] carrying a [GameException].
  */
@@ -84,10 +83,11 @@ interface GamesRepository {
      * midnight, "today" moves on, and the day's games drop out.
      *
      * @param player The player whose games to list.
-     * @return The player's games, earliest first, each listed once. If the games can't be read,
-     *   nothing more is emitted.
+     * @return The player's games, earliest first, each listed once. A read failure emits
+     *   [GameErrors.LOAD_FAILED] and ends the flow. If only the invitations can't be read, the
+     *   games [player] holds a slot in still come through.
      */
-    fun observeGames(player: Player): Flow<List<Game>>
+    fun observeGames(player: Player): Flow<TtcResult<List<Game>>>
 
     /**
      * Observes one game, emitting it again whenever it changes — when someone answers, say.
@@ -160,12 +160,17 @@ const val MAX_TEE_TIME_SLOTS = 4
  * @param findPlayerByPhone Looks up the player who owns a phone number, as
  *   `PlayerRepository.findPlayerByPhone` does. A function rather than the repository so this
  *   module does not depend on another feature module.
+ * @param signedInPlayerId The id of the player signed in now, or null. Used only to tell an
+ *   expected failure from one worth logging: Firestore can report a listener's permission error
+ *   before a sign-out reaches the flow, so [observeGames] logs a failure only while its player is
+ *   still signed in.
  */
 class GamesRepositoryImpl(
     private val eventManager: EventManager,
     private val gameStorage: GameStorage,
     private val externalScope: CoroutineScope,
     private val dates: Flow<LocalDate> = localDates(),
+    private val signedInPlayerId: () -> String?,
     private val findPlayerByPhone: suspend (phone: String) -> TtcLookup<Player>
 ) : GamesRepository {
 
@@ -234,24 +239,35 @@ class GamesRepositoryImpl(
     // an account created after a game was published still finds its invitation. A player who said
     // yes is in both queries, hence the distinctBy. If only the invitations can't be read — the
     // index missing, say — that is logged and the player's other games still come through.
+    //
+    // Failures for a player who has already signed out are expected and not logged; see
+    // signedInPlayerId.
     @OptIn(ExperimentalCoroutinesApi::class)
-    override fun observeGames(player: Player): Flow<List<Game>> = dates.flatMapLatest { today ->
-        val invitations = gameStorage.invitationsFlow(player.phone.toPhoneDigits(), today).catch { ex ->
-            eventManager.logException(
-                ex, LoggableExceptionTypes.GAMES, hashMapOf("action" to "invitations")
-            )
-            emit(emptyList())
+    override fun observeGames(player: Player): Flow<TtcResult<List<Game>>> = dates
+        .flatMapLatest { today ->
+            val invitations = gameStorage.invitationsFlow(player.phone.toPhoneDigits(), today).catch { ex ->
+                logGamesFailure(player, ex, "invitations")
+                emit(emptyList())
+            }
+
+            combine(gameStorage.gamesFlow(player.id, today), invitations) { playing, invited ->
+                (playing + invited)
+                    .distinctBy { it.id }
+                    .map { it.toModel() }
+                    .sortedWith(compareBy({ it.date }, { it.teeTimes.firstOrNull()?.time }))
+            }
+        }
+        .map<_, TtcResult<List<Game>>> { TtcResult.Success(it) }
+        .catch { ex ->
+            logGamesFailure(player, ex, "observe_games")
+            emit(TtcResult.Failure(GameException(GameErrors.LOAD_FAILED, cause = ex as? Exception)))
         }
 
-        combine(gameStorage.gamesFlow(player.id, today), invitations) { playing, invited ->
-            (playing + invited)
-                .distinctBy { it.id }
-                .map { it.toModel() }
-                .sortedWith(compareBy({ it.date }, { it.teeTimes.firstOrNull()?.time }))
+    private fun logGamesFailure(player: Player, ex: Throwable, action: String) {
+        if (signedInPlayerId() == player.id) {
+            eventManager.logException(ex, LoggableExceptionTypes.GAMES, hashMapOf("action" to action))
         }
-    }.catch { ex ->
-            eventManager.logException(ex, LoggableExceptionTypes.GAMES, hashMapOf("action" to "observe_games"))
-        }
+    }
 
     override fun observeGame(gameId: String): Flow<TtcResult<Game>> =
         gameStorage.gameFlow(gameId)

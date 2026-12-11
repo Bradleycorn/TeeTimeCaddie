@@ -8,7 +8,10 @@ import net.bradball.teetimecaddie.core.models.GameTeeTime
 import net.bradball.teetimecaddie.core.models.InviteStatus
 import net.bradball.teetimecaddie.core.models.LocalizedText
 import net.bradball.teetimecaddie.core.models.Player
+import net.bradball.teetimecaddie.core.models.TtcResult
 import net.bradball.teetimecaddie.features.games.GMR
+import net.bradball.teetimecaddie.features.games.GameErrors
+import net.bradball.teetimecaddie.features.games.GameException
 import net.bradball.teetimecaddie.features.games.state.bradViewer
 import net.bradball.teetimecaddie.features.games.state.game
 import net.bradball.teetimecaddie.features.games.state.guest
@@ -51,6 +54,42 @@ class GamesListUiStateTest {
             ),
             listOf(game).toGamesListUiState(bradViewer)
         )
+    }
+
+    // MARK: Updates and failures
+
+    private val loadFailed = TtcResult.Failure(GameException(GameErrors.LOAD_FAILED))
+
+    @Test
+    fun aFailureBeforeAnythingLoadedIsTheErrorState() {
+        assertEquals(GamesListUiState.Error, GamesListUiState.Loading.updatedWith(loadFailed, bradViewer))
+    }
+
+    @Test
+    fun aFailureAfterTheListLoadedKeepsTheList() {
+        val shown = listOf(game).toGamesListUiState(bradViewer)
+
+        assertEquals(shown, shown.updatedWith(loadFailed, bradViewer))
+    }
+
+    @Test
+    fun aFailureAfterTheEmptyStateKeepsTheEmptyState() {
+        assertEquals(GamesListUiState.Empty, GamesListUiState.Empty.updatedWith(loadFailed, bradViewer))
+    }
+
+    @Test
+    fun gamesReadAfterAnErrorReplaceIt() {
+        assertEquals(
+            listOf(game).toGamesListUiState(bradViewer),
+            GamesListUiState.Error.updatedWith(TtcResult.Success(listOf(game)), bradViewer)
+        )
+    }
+
+    @Test
+    fun gamesReadReplaceTheListShown() {
+        val shown = listOf(game).toGamesListUiState(bradViewer)
+
+        assertEquals(GamesListUiState.Empty, shown.updatedWith(TtcResult.Success(emptyList()), bradViewer))
     }
 
     // MARK: Row status, count and avatar stack

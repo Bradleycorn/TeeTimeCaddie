@@ -150,6 +150,9 @@ sealed class AnalyticsEvent(val name: String, internal val type: EventType) {
     /** A Game was tapped on the Games tab, opening its details. */
     @Serializable
     object GameListItemClick: AnalyticsEvent("game_list_item_click", EventType.CLICK)
+    /** "Try again" was tapped on the Games tab after its games couldn't be loaded. */
+    @Serializable
+    object GamesListRetryClick: AnalyticsEvent("games_list_retry_click", EventType.CLICK)
     /** The add control on the Games tab was tapped: the FAB or + button, or the empty state's "Create a game". */
     @Serializable
     data class AddGameClick(val source: Source): AnalyticsEvent("add_game_click", EventType.CLICK) {

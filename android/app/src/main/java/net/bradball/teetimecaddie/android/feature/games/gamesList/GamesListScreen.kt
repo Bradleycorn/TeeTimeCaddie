@@ -79,6 +79,7 @@ fun GamesListScreen(
                 onGameClick(gameId)
             },
             onAnswerInvite = viewModel::onAnswerInvite,
+            onRetry = viewModel::onRetry,
         )
     }
 }
@@ -90,6 +91,7 @@ private fun GamesListContent(
     onNewGameClick: (AnalyticsEvent.AddGameClick.Source) -> Unit,
     onGameClick: (String) -> Unit,
     onAnswerInvite: (InviteRowUiState, Boolean) -> Unit,
+    onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -141,6 +143,24 @@ private fun GamesListContent(
                         text = stringResource(GMR.strings.games_create_button.resourceId),
                         onClick = { onNewGameClick(AnalyticsEvent.AddGameClick.Source.EMPTY_LIST) },
                         icon = TtcIcons.ADD,
+                    )
+                }
+            }
+
+            is GamesListUiState.Error -> Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(contentPadding)
+                    .padding(bottom = GamesListDefaults.EmptyStateFabClearance),
+                contentAlignment = Alignment.Center,
+            ) {
+                TtcEmptyState(
+                    title = stringResource(uiState.title),
+                    description = stringResource(uiState.message),
+                ) {
+                    TtcButton(
+                        text = stringResource(GMR.strings.games_retry_button.resourceId),
+                        onClick = onRetry,
                     )
                 }
             }
@@ -298,6 +318,7 @@ private fun GamesListContentPreview() {
             onNewGameClick = {},
             onGameClick = {},
             onAnswerInvite = { _, _ -> },
+            onRetry = {},
         )
     }
 }
@@ -311,6 +332,7 @@ private fun GamesListInvitesOnlyPreview() {
             onNewGameClick = {},
             onGameClick = {},
             onAnswerInvite = { _, _ -> },
+            onRetry = {},
         )
     }
 }
@@ -324,6 +346,21 @@ private fun GamesListEmptyPreview() {
             onNewGameClick = {},
             onGameClick = {},
             onAnswerInvite = { _, _ -> },
+            onRetry = {},
+        )
+    }
+}
+
+@ScreenPreviews
+@Composable
+private fun GamesListErrorPreview() {
+    MyApplicationTheme {
+        GamesListContent(
+            uiState = GamesListUiState.Error,
+            onNewGameClick = {},
+            onGameClick = {},
+            onAnswerInvite = { _, _ -> },
+            onRetry = {},
         )
     }
 }
