@@ -270,13 +270,6 @@ class SessionManager internal constructor(
         }
     }
 
-    /** Abandons a sign-up, with its [reason] as the logged string: `"phone_in_use"`, or anything else for back. */
-    @Deprecated("Pass an AnalyticsEvent.AbandonedRegistration.Reason.")
-    fun abandonSignUp(reason: String) = abandonSignUp(
-        if (reason == "phone_in_use") AnalyticsEvent.AbandonedRegistration.Reason.PHONE_IN_USE
-        else AnalyticsEvent.AbandonedRegistration.Reason.BACK
-    )
-
     /**
      * Signs the current user out.
      *
