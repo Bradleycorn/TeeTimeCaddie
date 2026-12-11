@@ -245,9 +245,9 @@ class SessionManager internal constructor(
      * only as a change to [sessionState], with nothing emitted on [sessionEvents]. The sign-out is
      * not logged as [AnalyticsEvent.SignOut].
      *
-     * @param reason Why the sign-up was abandoned, logged with the abandonment, or null.
+     * @param reason How the person left the sign-up, logged with the abandonment.
      */
-    fun abandonSignUp(reason: String? = null) {
+    fun abandonSignUp(reason: AnalyticsEvent.AbandonedRegistration.Reason) {
         externalScope.launch {
             val user = authRepository.currentUser
             if (user != null) {
@@ -269,6 +269,13 @@ class SessionManager internal constructor(
             authRepository.signOut()
         }
     }
+
+    /** Abandons a sign-up, with its [reason] as the logged string: `"phone_in_use"`, or anything else for back. */
+    @Deprecated("Pass an AnalyticsEvent.AbandonedRegistration.Reason.")
+    fun abandonSignUp(reason: String) = abandonSignUp(
+        if (reason == "phone_in_use") AnalyticsEvent.AbandonedRegistration.Reason.PHONE_IN_USE
+        else AnalyticsEvent.AbandonedRegistration.Reason.BACK
+    )
 
     /**
      * Signs the current user out.
