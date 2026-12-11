@@ -161,12 +161,16 @@ class FakePlayerRepository(
     }
 }
 
-/** Records the name of every analytics event it receives, in order. */
+/** Records every analytics event it receives, in order. */
 class RecordingEventPlugin : EventPlugin {
-    val events = mutableListOf<String>()
+    /** The events received. */
+    val received = mutableListOf<AnalyticsEvent>()
+
+    /** The names of the events received. */
+    val events: List<String> get() = received.map { it.name }
 
     override fun logEvent(event: AnalyticsEvent): Boolean {
-        events.add(event.name)
+        received.add(event)
         return true
     }
 

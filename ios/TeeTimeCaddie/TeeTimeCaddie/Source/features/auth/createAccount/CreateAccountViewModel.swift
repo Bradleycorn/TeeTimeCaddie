@@ -161,7 +161,7 @@ final class CreateAccountViewModel {
     /// Abandons sign-up and navigates nowhere: the resulting `SessionState.SignedOut` returns the
     /// auth flow to the credentials screen.
     func onMessageAction() {
-        abandonSignUp()
+        abandonSignUp(reason: .phoneInUse)
     }
 
     /// Abandons sign-up, deleting the account that has no profile.
@@ -170,15 +170,18 @@ final class CreateAccountViewModel {
     /// gesture, and from ``onMessageAction()``.
     ///
     /// Runs at most once. "Sign in instead" abandons and then the screen is popped, which fires the
-    /// back-navigation handler as well. It is skipped once sign-up has succeeded: the handler also
+    /// back-navigation handler as well; the first call's reason is the one logged, so that abandon
+    /// counts as phone-in-use, not back. It is skipped once sign-up has succeeded: the handler also
     /// fires as the tree swaps to the signed-in app, and the new account must be left alone.
     ///
     /// Nothing is awaited — `SessionManager` runs this in a scope that outlives the view, precisely
     /// because the act that triggers it is what tears the view down.
-    func abandonSignUp() {
+    ///
+    /// - Parameter reason: How the person left, logged with the abandonment. Backing out by default.
+    func abandonSignUp(reason: AnalyticsEvent.AbandonedRegistrationReason = .back) {
         guard !abandoned && !completed else { return }
         abandoned = true
-        sessionManager.abandonSignUp(reason: "back")
+        sessionManager.abandonSignUp(reason: reason)
     }
 
     /// Ends a submission and says what went wrong.

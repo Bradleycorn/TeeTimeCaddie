@@ -79,8 +79,21 @@ sealed class AnalyticsEvent(val name: String, internal val type: EventType) {
      */
     @Serializable
     object CreateAccountStarted: AnalyticsEvent("create_account_started", EventType.OPERATION)
+    /**
+     * A sign-up was abandoned after its account was created but before its profile was, and the
+     * account was deleted. [reason] says how the person left.
+     */
     @Serializable
-    data class AbandonedRegistration(val reason: String? = null): AnalyticsEvent("abandoned_registration", EventType.OPERATION)
+    data class AbandonedRegistration(val reason: Reason): AnalyticsEvent("abandoned_registration", EventType.OPERATION) {
+        /** How the person left the sign-up. */
+        @Serializable
+        enum class Reason {
+            /** They backed out of the profile step. */
+            @SerialName("back") BACK,
+            /** Their phone number belongs to another account, and they chose to sign in instead. */
+            @SerialName("phone_in_use") PHONE_IN_USE
+        }
+    }
     @Serializable
     object SignOut: AnalyticsEvent("sign_out", EventType.OPERATION)
     /** An organizer published a new Game. [slots] is how many players its tee time holds. */

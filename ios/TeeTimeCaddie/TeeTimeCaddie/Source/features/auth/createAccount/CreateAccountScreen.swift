@@ -11,7 +11,7 @@ import TeeTimeCaddieKit
 /// The profile step of creating an account: name, mobile number and an optional photo.
 ///
 /// Reached only once the Firebase account exists, so leaving without finishing has to clean up
-/// after itself — see ``CreateAccountViewModel/abandonSignUp()``, wired through the screen's
+/// after itself — see ``CreateAccountViewModel/abandonSignUp(reason:)``, wired through the screen's
 /// back-navigation handler so the back button and the swipe gesture are both covered.
 struct CreateAccountScreen: View {
     @State private var viewModel: CreateAccountViewModel
