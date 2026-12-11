@@ -39,8 +39,8 @@ class GamesListViewModel @Inject constructor(
                 flowOf(GamesListUiState.Loading)
             } else {
                 gamesRepository.observeGames(player)
-                    .scan<_, GamesListUiState>(GamesListUiState.Loading) { state, result ->
-                        state.updatedWith(result, player)
+                    .scan<_, GamesListUiState>(GamesListUiState.Loading) { currentState, result ->
+                        currentState.updatedWith(result, player)
                     }
             }
         }
