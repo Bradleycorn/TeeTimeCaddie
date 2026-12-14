@@ -28,7 +28,7 @@ sealed interface GameDetailsUiState {
  * neither organized the game nor was invited to it, the same error as a game that doesn't exist.
  *
  * @param respondingFor The number of the invitee whose response sheet the organizer has open, or
- *   null while it's closed. See [toUiState].
+ *   null while it's closed. Formatting is ignored. Ignored outside the organizer's view.
  */
 fun Game.toDetailsUiState(viewer: Player, respondingFor: String? = null): GameDetailsUiState =
     this.toUiState(viewer, respondingFor)
