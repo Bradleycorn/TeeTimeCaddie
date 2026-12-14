@@ -91,7 +91,7 @@ class ContactsRepositoryImpl(
     override fun chooseEnteredPerson(list: InviteList, name: String, phone: String): ManualInviteeResult {
         val check = list.check(name, phone)
         if (!check.isValid) return ManualInviteeResult.Rejected(check)
-        val person = NewInvitee(name = cleanInviteeName(name), phone = phone.toPhoneDigits())
+        val person = NewInvitee(name = cleanName(name), phone = phone.toPhoneDigits())
         eventManager.logEvent(AnalyticsEvent.AddManualInvitee)
         return ManualInviteeResult.Chosen(person = person, list = list.choose(listOf(person)))
     }

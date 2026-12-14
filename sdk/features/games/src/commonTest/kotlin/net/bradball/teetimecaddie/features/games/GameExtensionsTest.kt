@@ -37,8 +37,8 @@ class GameExtensionsTest {
     }
 
     @Test
-    fun cleanCourseName_keepsCaseButTidiesSpaces() {
-        assertEquals("Pebble Beach", cleanCourseName("  Pebble   Beach "))
+    fun cleanName_keepsCaseButTidiesSpaces() {
+        assertEquals("Pebble Beach", cleanName("  Pebble   Beach "))
     }
 
     // MARK: mappers

@@ -21,7 +21,7 @@ import net.bradball.teetimecaddie.core.models.Player
 /** The game's date and first tee time, e.g. "Sat, Jun 13 · 9:00 AM". */
 internal fun Game.dateAndTime(): LocalizedText = LocalizedText(
     GMR.strings.games_row_date_time,
-    listOf(date.weekdayMonthDay, teeTimes.firstOrNull()?.time?.formattedTime.orEmpty())
+    listOf(date.weekdayMonthDay, firstTeeTime?.time?.formattedTime.orEmpty())
 )
 
 
@@ -38,14 +38,10 @@ private val whitespace = Regex("\\s+")
  * " Pebble  Beach " and "PEBBLE BEACH" all name one course. Also the course's document id, which
  * cannot contain `/`, so a slash becomes a dash.
  */
-internal fun courseKey(name: String): String =
-    name.trim().replace(whitespace, " ").lowercase().replace('/', '-')
+internal fun courseKey(name: String): String = cleanName(name).lowercase().replace('/', '-')
 
-/** The course name as it will be stored: trimmed, with runs of spaces collapsed. */
-internal fun cleanCourseName(name: String): String = name.trim().replace(whitespace, " ")
-
-/** A manually entered invitee's name as it will be added: trimmed, with runs of spaces collapsed. */
-internal fun cleanInviteeName(name: String): String = name.trim().replace(whitespace, " ")
+/** A typed course or person name as it will be stored: trimmed, with runs of spaces collapsed. */
+internal fun cleanName(name: String): String = name.trim().replace(whitespace, " ")
 
 internal fun CourseDocument.toModel(): Course = Course(id = nameKey, name = name)
 
@@ -180,8 +176,7 @@ private fun GameDocument.answerWith(
 ): InviteAnswer {
     if (!accept) return InviteAnswer.Write(InviteeAnswerDocument(answered, seat = null))
 
-    // Every game has exactly one tee time for now, and it is the one an invitee joins.
-    val teeTime = teeTimes.firstOrNull() ?: return InviteAnswer.Full
+    val teeTime = joinableTeeTime ?: return InviteAnswer.Full
     if (teeTime.players.size >= teeTime.slots) return InviteAnswer.Full
     val seated = teeTime.copy(players = teeTime.players + seat)
 
@@ -189,7 +184,7 @@ private fun GameDocument.answerWith(
         InviteeAnswerDocument(
             invitee = answered,
             seat = GameRosterDocument(
-                teeTimes = listOf(seated) + teeTimes.drop(1),
+                teeTimes = teeTimes.map { if (it === teeTime) seated else it },
                 playerIds = playerIds + listOfNotNull(seat.playerId)
             )
         )

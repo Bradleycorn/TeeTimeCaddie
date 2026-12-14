@@ -4,6 +4,7 @@ import net.bradball.teetimecaddie.core.models.Game
 import net.bradball.teetimecaddie.core.models.InviteStatus
 import net.bradball.teetimecaddie.core.models.LocalizedText
 import net.bradball.teetimecaddie.features.games.GMR
+import net.bradball.teetimecaddie.features.games.joinableTeeTime
 
 /** Where the signed-in player stands on their invitation, which decides the RSVP card. */
 sealed interface RsvpUiState {
@@ -40,8 +41,7 @@ internal fun Game.rsvpFor(phone: String): RsvpUiState? {
         InviteStatus.ACCEPTED -> RsvpUiState.Accepted
         InviteStatus.DECLINED -> RsvpUiState.Declined
         InviteStatus.PENDING -> {
-            // Every game has exactly one tee time for now, and it is the one an invitee joins.
-            val teeTime = teeTimes.firstOrNull()
+            val teeTime = joinableTeeTime
             val title = organizerFirstName()?.let { LocalizedText(GMR.strings.game_details_rsvp_title, listOf(it)) }
             if (teeTime == null || teeTime.openSlots == 0) {
                 RsvpUiState.Pending(

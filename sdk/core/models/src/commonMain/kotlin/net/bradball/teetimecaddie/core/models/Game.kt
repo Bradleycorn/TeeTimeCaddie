@@ -24,9 +24,13 @@ data class GamePlayer(
     val name: String,
     val phone: String
 ) {
+    /** Just the first name: "Brad" from "Brad Ball". */
+    val firstName: String
+        get() = firstName(name)
+
     /** The single uppercase letter shown in the player's avatar. */
     val initial: String
-        get() = name.trim().take(1).uppercase()
+        get() = avatarInitial(name)
 }
 
 /**
