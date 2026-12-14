@@ -70,15 +70,5 @@ enum class GameErrors(
         GR.strings.error_default_title,
         GR.strings.error_default_message,
         GR.strings.error_default_recovery
-    ),
-
-    UNKNOWN(
-        GR.strings.error_default_title,
-        GR.strings.error_default_message,
-        GR.strings.error_default_recovery
-    );
-
-    companion object {
-        val default = UNKNOWN
-    }
+    )
 }

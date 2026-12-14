@@ -41,15 +41,6 @@ class PlayerPhotoStorage {
         ref.putData(bytes.toStorageData(), FirebaseStorageMetadata(contentType = AVATAR_CONTENT_TYPE))
         return ref.getDownloadUrl()
     }
-
-    /**
-     * Delete a player's avatar.
-     *
-     * @param playerId The Firebase Auth user id for the player.
-     */
-    suspend fun deleteAvatar(playerId: String) {
-        storage.reference(avatarPath(playerId)).delete()
-    }
 }
 
 /**

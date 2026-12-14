@@ -11,7 +11,6 @@ import net.bradbal.teetimecaddie.core.storage.documents.PlayerDocument
 
 private const val PLAYERS_COLLECTION = "players"
 private const val PHONE_FIELD = "phone"
-private const val PHOTO_URL_FIELD = "photoUrl"
 
 /**
  * Manage storage of players in the database.
@@ -89,29 +88,4 @@ class PlayerStorage {
             .documents
             .deserialize<PlayerDocument>(predicate = { doc -> id = doc.id })
             .firstOrNull()
-
-    /**
-     * Replace an existing player's document.
-     *
-     * @param id The Firebase Auth user id for the player.
-     * @param document A [PlayerDocument] with the updated information.
-     */
-    suspend fun updatePlayer(id: String, document: PlayerDocument) {
-        playersCollection.document(id).set(document)
-    }
-
-    /**
-     * Write only the player's avatar URL, leaving every other field untouched.
-     *
-     * Uses the `mergeFields` overload rather than `merge = true` on purpose: GitLive encodes
-     * defaults, so a merge of a document whose other fields are unset would write explicit nulls
-     * over them.
-     *
-     * @param id The Firebase Auth user id for the player.
-     * @param photoUrl The download URL of the player's avatar, or null to clear it.
-     */
-    suspend fun updatePlayerPhotoUrl(id: String, photoUrl: String?) {
-        val current = getPlayer(id) ?: return
-        playersCollection.document(id).set(current.copy(photoUrl = photoUrl), PHOTO_URL_FIELD)
-    }
 }

@@ -1,10 +1,10 @@
 package net.bradball.teetimecaddie
 
-// This determines which host (IP address) is used by the app to connect to the firebase emulator
-// for debug builds. You will need to change this value based on what WIFI network the device
-// and hosting computer running the firebase emulator are on.
+// The host (IP address) debug builds use to reach the Firebase emulator suite. EMULATOR works for
+// an Android emulator or iOS simulator on the machine running the suite. A physical device needs
+// the LAN address of that machine instead: pick or add a FirebaseDebugHost entry locally.
 internal val FirebaseConfig.debugHost: FirebaseDebugHost
-    get() = FirebaseDebugHost.ORB
+    get() = FirebaseDebugHost.EMULATOR
 
 // When using an emulator on the same computer that firebase is running on, the
 // IP to use is different between android and ios, so this is an expect/actual.

@@ -55,15 +55,5 @@ enum class PlayerErrors(
         PR.strings.player_error_photo_upload_failed_title,
         PR.strings.player_error_photo_upload_failed_message,
         PR.strings.player_error_photo_upload_failed_recovery
-    ),
-
-    UNKNOWN(
-        GR.strings.error_default_title,
-        GR.strings.error_default_message,
-        GR.strings.error_default_recovery
-    );
-
-    companion object {
-        val default = UNKNOWN
-    }
+    )
 }

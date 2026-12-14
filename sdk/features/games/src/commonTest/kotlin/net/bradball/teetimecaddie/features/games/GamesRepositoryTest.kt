@@ -758,7 +758,7 @@ class GamesRepositoryTest {
 
     @Test
     fun recordResponse_reportsALookupFailureWithoutWriting() = runTest {
-        lookupFailure = GameException(GameErrors.UNKNOWN)
+        lookupFailure = GameException(GameErrors.LOAD_FAILED)
         val storage = FakeGameStorage().apply { seed(storedGame()) }
 
         val result = repository(storage).recordResponse("game-1", organizer, dana.phone, accept = true)

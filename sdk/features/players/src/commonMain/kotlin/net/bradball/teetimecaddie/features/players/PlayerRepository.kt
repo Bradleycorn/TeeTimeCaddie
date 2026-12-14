@@ -97,20 +97,6 @@ interface PlayerRepository {
         photo: ByteArray? = null
     ): TtcResult<Player>
 
-    /**
-     * Saves changes to an existing player's profile.
-     *
-     * The name is trimmed and the number stored as its digits. Nothing is written when the name or
-     * number is rejected.
-     *
-     * @param player The profile as it should be saved. Its name must not be blank, and its phone
-     *   number must be a complete 10-digit number no other player has.
-     * @return The player as saved. [PlayerErrors.NO_NAME] for a blank name,
-     *   [PlayerErrors.INVALID_PHONE] for an incomplete number, [PlayerErrors.PHONE_IN_USE] when
-     *   another player has the number, and [PlayerErrors.SAVE_FAILED] when the number can't be
-     *   checked or the write fails.
-     */
-    suspend fun updatePlayer(player: Player): TtcResult<Player>
 }
 
 class PlayerRepositoryImpl(
@@ -182,27 +168,6 @@ class PlayerRepositoryImpl(
         return runStorage("create_player") {
             playerStorage.addPlayer(playerId, document)
             document.also { it.id = playerId }.toModel()
-        }
-    }
-
-    override suspend fun updatePlayer(player: Player): TtcResult<Player> {
-        if (player.name.isBlank()) return TtcResult.Failure(PlayerException(PlayerErrors.NO_NAME))
-        if (!player.phone.isValidPhoneNumber) {
-            return TtcResult.Failure(PlayerException(PlayerErrors.INVALID_PHONE))
-        }
-
-        when (val inUse = isPhoneInUse(player.phone, excludingPlayerId = player.id)) {
-            is TtcResult.Failure -> return saveFailed(inUse.error)
-            is TtcResult.Success -> if (inUse.data) {
-                return TtcResult.Failure(PlayerException(PlayerErrors.PHONE_IN_USE))
-            }
-        }
-
-        val updated = player.copy(name = player.name.trim(), phone = player.phone.toPhoneDigits())
-
-        return runStorage("update_player") {
-            playerStorage.updatePlayer(updated.id, updated.toDocument())
-            updated
         }
     }
 
