@@ -8,7 +8,6 @@ import net.bradball.teetimecaddie.core.models.LocalizedText
 import net.bradball.teetimecaddie.core.models.previewGame
 import net.bradball.teetimecaddie.core.models.previewGameList
 import net.bradball.teetimecaddie.features.games.GMR
-import net.bradball.teetimecaddie.features.games.dateAndTime
 
 /**
  * One game on the Games tab, already formatted.
