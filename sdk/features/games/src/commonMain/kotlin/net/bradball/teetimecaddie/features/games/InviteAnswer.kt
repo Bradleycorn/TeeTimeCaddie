@@ -87,7 +87,8 @@ private fun GameDocument.answerWith(
 ): InviteAnswer {
     if (!accept) return InviteAnswer.Write(InviteeAnswerDocument(answered, seat = null))
 
-    val teeTime = joinableTeeTime ?: return InviteAnswer.Full
+    // The tee time an invitee joins: the first, the same rule as Game.joinableTeeTime.
+    val teeTime = teeTimes.firstOrNull() ?: return InviteAnswer.Full
     if (teeTime.players.size >= teeTime.slots) return InviteAnswer.Full
     val seated = teeTime.copy(players = teeTime.players + seat)
 

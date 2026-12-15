@@ -3,6 +3,11 @@ package net.bradball.teetimecaddie.core.extensions
 val String.Companion.empty: String
     get() = ""
 
+private val WHITESPACE_RUN = Regex("""\s+""")
+
+/** This name as it should be stored: trimmed, with each run of whitespace collapsed to one space. */
+fun String.cleanName(): String = trim().replace(WHITESPACE_RUN, " ")
+
 /**
  * Matches text that at least *looks* like an email address: something, an `@`, something, a dot,
  * something — with no whitespace anywhere.

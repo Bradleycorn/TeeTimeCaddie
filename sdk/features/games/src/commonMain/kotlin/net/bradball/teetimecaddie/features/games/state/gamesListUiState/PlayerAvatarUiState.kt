@@ -2,7 +2,7 @@ package net.bradball.teetimecaddie.features.games.state.gamesListUiState
 
 import net.bradball.teetimecaddie.core.models.AvatarTone
 import net.bradball.teetimecaddie.core.models.GamePlayer
-import net.bradball.teetimecaddie.features.games.state.avatarTone
+import net.bradball.teetimecaddie.features.games.extensions.avatarTone
 
 /**
  * One avatar in a stack of players.

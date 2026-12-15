@@ -4,6 +4,7 @@ import net.bradball.teetimecaddie.core.models.InviteList
 import net.bradball.teetimecaddie.core.models.InviteePhoneError
 import net.bradball.teetimecaddie.core.models.ManualInviteeCheck
 import net.bradball.teetimecaddie.core.models.NewInvitee
+import net.bradball.teetimecaddie.features.games.extensions.check
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

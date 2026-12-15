@@ -15,10 +15,7 @@ import net.bradball.teetimecaddie.core.models.previewGamePlayerList
 import net.bradball.teetimecaddie.core.models.previewPlayer
 import net.bradball.teetimecaddie.core.models.previewPlayerList
 import net.bradball.teetimecaddie.features.games.GMR
-import net.bradball.teetimecaddie.features.games.GameErrors
-import net.bradball.teetimecaddie.features.games.GameException
-import net.bradball.teetimecaddie.features.games.joinableTeeTime
-import net.bradball.teetimecaddie.features.games.state.avatarTone
+import net.bradball.teetimecaddie.features.games.extensions.avatarTone
 
 /**
  * A game's details, already formatted, as the signed-in player sees them. The case is the view:
@@ -159,17 +156,11 @@ internal fun Game.toUiState(viewer: Player, respondingFor: String? = null): Game
             date = date.weekdayMonthDay,
             teeTimes = teeTimes,
             rsvp = rsvp,
-            organizedBy = organizerFirstName()
+            organizedBy = organizer?.firstName
                 ?.let { LocalizedText(GMR.strings.game_details_organized_by, listOf(date.weekdayMonthDay, it)) }
         )
     }
 }
-
-/** The organizer's first name, from the slot they hold, e.g. "Brad". Null if they hold none. */
-internal fun Game.organizerFirstName(): String? = teeTimes
-    .flatMap { it.players }
-    .firstOrNull { it.playerId == organizerId }
-    ?.firstName
 
 /** [previewGame] as its organizer sees it: one player and three open slots. */
 val previewGameUiState = previewGame.toUiState(viewer = previewPlayer) as GameUiState.Organizer

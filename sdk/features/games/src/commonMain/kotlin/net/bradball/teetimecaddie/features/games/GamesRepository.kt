@@ -18,6 +18,7 @@ import net.bradbal.teetimecaddie.core.storage.documents.GameDocument
 import net.bradball.teetimecaddie.core.analytics.AnalyticsEvent
 import net.bradball.teetimecaddie.core.analytics.EventManager
 import net.bradball.teetimecaddie.core.analytics.LoggableExceptionTypes
+import net.bradball.teetimecaddie.core.extensions.cleanName
 import net.bradball.teetimecaddie.core.extensions.isValidPhoneNumber
 import net.bradball.teetimecaddie.core.extensions.toPhoneDigits
 import net.bradball.teetimecaddie.core.models.Game
@@ -29,6 +30,10 @@ import net.bradball.teetimecaddie.core.models.NewInvitee
 import net.bradball.teetimecaddie.core.models.Player
 import net.bradball.teetimecaddie.core.models.TtcLookup
 import net.bradball.teetimecaddie.core.models.TtcResult
+import net.bradball.teetimecaddie.features.games.extensions.courseKey
+import net.bradball.teetimecaddie.features.games.extensions.toDocument
+import net.bradball.teetimecaddie.features.games.extensions.toInviteesDocument
+import net.bradball.teetimecaddie.features.games.extensions.toModel
 
 /**
  * Games: publishing them, reading them back, and recording answers to their invitations.
@@ -207,7 +212,7 @@ class GamesRepositoryImpl(
         }
 
         val key = courseKey(courseName)
-        val newCourse = CourseDocument(name = cleanName(courseName), nameKey = key)
+        val newCourse = CourseDocument(name = courseName.cleanName(), nameKey = key)
         val teeTime = GameTeeTime(
             time = time,
             slots = slots,

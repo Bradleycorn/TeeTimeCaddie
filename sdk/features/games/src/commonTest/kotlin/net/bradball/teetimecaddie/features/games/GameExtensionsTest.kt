@@ -9,6 +9,10 @@ import net.bradbal.teetimecaddie.core.storage.documents.GameTeeTimeDocument
 import net.bradball.teetimecaddie.core.models.Course
 import net.bradball.teetimecaddie.core.models.GameInvitee
 import net.bradball.teetimecaddie.core.models.InviteStatus
+import net.bradball.teetimecaddie.features.games.extensions.courseKey
+import net.bradball.teetimecaddie.features.games.extensions.toDocument
+import net.bradball.teetimecaddie.features.games.extensions.toInviteesDocument
+import net.bradball.teetimecaddie.features.games.extensions.toModel
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -30,11 +34,6 @@ class GameExtensionsTest {
     @Test
     fun courseKey_replacesSlashesSoItIsAValidDocumentId() {
         assertEquals("torrey pines n-s", courseKey("Torrey Pines N/S"))
-    }
-
-    @Test
-    fun cleanName_keepsCaseButTidiesSpaces() {
-        assertEquals("Pebble Beach", cleanName("  Pebble   Beach "))
     }
 
     // MARK: mappers
