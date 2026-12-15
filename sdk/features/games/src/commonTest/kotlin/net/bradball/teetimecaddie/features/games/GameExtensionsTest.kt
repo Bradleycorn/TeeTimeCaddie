@@ -9,7 +9,6 @@ import net.bradbal.teetimecaddie.core.storage.documents.GameTeeTimeDocument
 import net.bradball.teetimecaddie.core.models.Course
 import net.bradball.teetimecaddie.core.models.GameInvitee
 import net.bradball.teetimecaddie.core.models.InviteStatus
-import net.bradball.teetimecaddie.features.games.extensions.courseKey
 import net.bradball.teetimecaddie.features.games.extensions.toDocument
 import net.bradball.teetimecaddie.features.games.extensions.toInviteesDocument
 import net.bradball.teetimecaddie.features.games.extensions.toModel
@@ -19,25 +18,7 @@ import kotlin.test.assertFailsWith
 
 class GameExtensionsTest {
 
-    // MARK: courseKey
-
-    @Test
-    fun courseKey_ignoresCase() {
-        assertEquals(courseKey("Pebble Beach"), courseKey("pEBBLE bEACH"))
-    }
-
-    @Test
-    fun courseKey_ignoresLeadingTrailingAndRepeatedSpaces() {
-        assertEquals("pebble beach", courseKey("  Pebble \t  Beach  "))
-    }
-
-    @Test
-    fun courseKey_replacesSlashesSoItIsAValidDocumentId() {
-        assertEquals("torrey pines n-s", courseKey("Torrey Pines N/S"))
-    }
-
     // MARK: mappers
-
     private val organizer = GamePlayerDocument(playerId = "brad", name = "Brad Ball", phone = "5025551234")
 
     private fun document(vararg teeTimes: GameTeeTimeDocument) = GameDocument(

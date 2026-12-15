@@ -30,7 +30,6 @@ import net.bradball.teetimecaddie.core.models.NewInvitee
 import net.bradball.teetimecaddie.core.models.Player
 import net.bradball.teetimecaddie.core.models.TtcLookup
 import net.bradball.teetimecaddie.core.models.TtcResult
-import net.bradball.teetimecaddie.features.games.extensions.courseKey
 import net.bradball.teetimecaddie.features.games.extensions.toDocument
 import net.bradball.teetimecaddie.features.games.extensions.toInviteesDocument
 import net.bradball.teetimecaddie.features.games.extensions.toModel
@@ -211,7 +210,7 @@ class GamesRepositoryImpl(
             is TtcResult.Failure -> return classified
         }
 
-        val key = courseKey(courseName)
+        val key = courseName.cleanName().lowercase().replace('/', '-')
         val newCourse = CourseDocument(name = courseName.cleanName(), nameKey = key)
         val teeTime = GameTeeTime(
             time = time,
