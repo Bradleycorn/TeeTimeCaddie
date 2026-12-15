@@ -72,7 +72,7 @@ sealed interface GameUiState {
  * neither organized it nor were invited to it.
  *
  * Invitees belong to the game rather than to a tee time, so those who haven't answered are listed
- * under the first tee time — for now every game has exactly one. Someone who said yes holds a slot
+ * under the first tee time, the one an invitee joins. Someone who said yes holds a slot
  * and is listed with the slot holders; someone who said no is listed only in the organizer's
  * Declined section. Only the tee time's players count toward how full it is.
  *

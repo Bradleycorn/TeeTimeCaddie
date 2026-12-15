@@ -57,8 +57,7 @@ data class GameTeeTime(
 /**
  * An outing an organizer has set up: a course, a date and the tee times booked for it.
  *
- * A game holds a list of tee times so that later work can add more than one. For now every game
- * has exactly one.
+ * A game holds a list of tee times, and every game has exactly one.
  *
  * @property id The game's unique id.
  * @property organizerId The player who created the game.

@@ -27,7 +27,7 @@ rules_version = '2';
 //   - courseId: string (required, 1-100) - id of an existing courses document
 //   - courseName: string (required, 1-100) - copy of that course's name
 //   - date: string (required, ISO "YYYY-MM-DD") - a calendar day, not an instant
-//   - teeTimes: list (required, exactly 1 for now) of maps:
+//   - teeTimes: list (required, exactly 1) of maps:
 //       - time: string (required, ISO "HH:MM" with optional seconds)
 //       - slots: int (required, 1-4)
 //       - players: list (required, size <= slots) of maps, one per seat:
@@ -105,7 +105,7 @@ service cloud.firestore {
         && isStringOfLength(data.nameKey, 1, 100)
         && data.nameKey == courseKey
         // The key is derived from the name, so nobody can claim a course's key under a
-        // different name. Mirrors courseKey() in the games SDK module.
+        // different name. Mirrors how the games SDK module keys a course when publishing.
         && data.name.lower().replace('/', '-') == data.nameKey;
     }
 
@@ -362,8 +362,7 @@ service cloud.firestore {
     }
 
     match /courses/{courseKey} {
-      // Publishing looks a course up by its key. Nothing lists courses yet, so listing stays
-      // closed until course suggestions need it.
+      // Publishing looks a course up by its key. Nothing lists courses, so listing is closed.
       allow get: if isSignedIn();
       allow list: if false;
 
@@ -375,7 +374,7 @@ service cloud.firestore {
 
     match /games/{gameId} {
       // The players in a game can see it, and so can anyone invited by the number on their
-      // profile. The Games tab queries `playerIds array-contains <uid>` and
+      // profile. The app queries `playerIds array-contains <uid>` and
       // `invitedPhones array-contains <their phone>`, which this rule can prove for every result,
       // so both queries are allowed and no other game is ever returned.
       allow read: if isSignedIn()
@@ -383,8 +382,8 @@ service cloud.firestore {
 
       allow create: if isSignedIn() && isValidNewGame(gameId, request.resource.data);
 
-      // The only change allowed so far is a Yes taking a seat: an invitee's own, or one the
-      // organizer recorded for them. Organizers can't edit or cancel a game yet.
+      // The only change allowed is a Yes taking a seat: an invitee's own, or one the organizer
+      // recorded for them. Organizers can't edit or cancel a game.
       allow update: if isSignedIn()
         && (isAcceptingASeat(gameId, resource.data, request.resource.data)
           || isRecordingASeat(gameId, resource.data, request.resource.data));
@@ -408,8 +407,7 @@ service cloud.firestore {
       }
     }
 
-    // Anything not matched above is denied. Previously this block allowed unrestricted read and
-    // write, so every collection needs its own rule from here on.
+    // Anything not matched above is denied, so every collection needs its own rule.
     match /{document=**} {
       allow read, write: if false;
     }

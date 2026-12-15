@@ -10,7 +10,7 @@ import kotlinx.serialization.Transient
  * Document model for a game, stored at `games/{autoId}`.
  *
  * @property courseId The id of the game's `courses` document.
- * @property courseName A copy of that course's name, so the Games tab needs no second read.
+ * @property courseName A copy of that course's name, so listing games needs no second read.
  * @property date Stored as an ISO string ("2026-06-13"). A tee date is a calendar day, not an
  *   instant, and ISO dates still sort and range-compare correctly as strings.
  * @property playerIds Everyone holding a slot, across all tee times. It exists for the

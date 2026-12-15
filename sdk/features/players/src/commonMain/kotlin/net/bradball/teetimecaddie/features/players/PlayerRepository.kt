@@ -99,6 +99,17 @@ interface PlayerRepository {
 
 }
 
+/**
+ * The [PlayerRepository] the apps use. It also logs an exception, of type
+ * [LoggableExceptionTypes.PLAYERS] and tagged with the action that failed, each time a storage call
+ * fails:
+ * - `get_player` and `find_player_by_phone` when a read fails, including the phone number check
+ *   [createPlayer] runs first.
+ * - `upload_avatar` when the profile photo can't be uploaded.
+ * - `create_player` when the profile can't be written.
+ *
+ * Validation failures, such as a blank name or a number already in use, are returned but not logged.
+ */
 class PlayerRepositoryImpl(
     private val eventManager: EventManager,
     private val playerStorage: PlayerStorage,
@@ -139,7 +150,7 @@ class PlayerRepositoryImpl(
         val digits = phone.toPhoneDigits()
 
         // Check the number before anything is written. On a hit the auth account is left alone:
-        // the person may simply have mistyped, and the SDK no longer holds their password, so
+        // the person may simply have mistyped, and the SDK doesn't hold their password, so
         // deleting the account here would strand them.
         when (val inUse = isPhoneInUse(digits, excludingPlayerId = playerId)) {
             is TtcResult.Failure -> return saveFailed(inUse.error)

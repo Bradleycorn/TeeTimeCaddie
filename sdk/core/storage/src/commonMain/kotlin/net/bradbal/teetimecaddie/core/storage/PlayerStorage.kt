@@ -50,7 +50,7 @@ class PlayerStorage {
     /**
      * Observe a single player, emitting again whenever their document changes.
      *
-     * This is what lets a newly uploaded avatar appear on the Profile tab without a refresh.
+     * This is what lets a newly uploaded avatar reach observers without a refresh.
      *
      * Emits null only once the **server** has confirmed there is no document. When Firestore can't
      * reach the server it answers from its local cache, and a cache with nothing in it reports the
