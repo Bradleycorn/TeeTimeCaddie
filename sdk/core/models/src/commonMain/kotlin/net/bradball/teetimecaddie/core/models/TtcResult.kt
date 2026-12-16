@@ -38,15 +38,8 @@ sealed class TtcResult<out T : Any> {
 
     data class Failure(val error: TeeTimeCaddieException) : TtcResult<Nothing>()
 
-    /** True when this is a [Success]. */
-    val isSuccess: Boolean
-        get() = this is Success
-
     /** The value on success, or null on failure. */
     fun getOrNull(): T? = (this as? Success)?.data
-
-    /** The error on failure, or null on success. */
-    fun errorOrNull(): TeeTimeCaddieException? = (this as? Failure)?.error
 }
 
 /** Transform a successful value, passing any failure through untouched. */

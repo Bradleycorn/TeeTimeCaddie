@@ -154,11 +154,6 @@ class FakePlayerRepository(
         store.value = store.value + (playerId to player)
         return TtcResult.Success(player)
     }
-
-    override suspend fun updatePlayer(player: Player): TtcResult<Player> {
-        store.value = store.value + (player.id to player)
-        return TtcResult.Success(player)
-    }
 }
 
 /** Records every analytics event it receives, in order. */

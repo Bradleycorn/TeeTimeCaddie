@@ -19,10 +19,3 @@ internal fun PlayerDocument.toModel(): Player = Player(
     phone = phone,
     photoUrl = photoUrl
 )
-
-internal fun Player.toDocument(): PlayerDocument = PlayerDocument(
-    name = name,
-    email = email,
-    phone = phone,
-    photoUrl = photoUrl
-).also { it.id = id }
