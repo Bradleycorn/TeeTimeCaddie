@@ -56,8 +56,8 @@ interface GamesRepository {
      * name it came with, and the organizer's own number is skipped — they are already playing.
      *
      * Once called, the publish runs to completion even if the caller is cancelled: only the wait
-     * for the result is abandoned, so leaving a screen mid-publish never leaves it unknown whether
-     * the game was created.
+     * for the result is abandoned, so a caller that stops waiting mid-publish never leaves it
+     * unknown whether the game was created.
      *
      * @param organizer The player publishing the game, who becomes its organizer.
      * @param courseName The course's name, as entered. Leading and trailing spaces are ignored.

@@ -57,8 +57,7 @@
     <string name="auth_create_account_button">Create account</string>
 
     <!--
-      Legal footer. Terms and Privacy are accented but inert for this story — the design gives them
-      no destination and no such pages exist yet.
+      Legal footer. Terms and Privacy are accented but inert: the design gives them no destination.
     -->
     <string name="auth_legal_footer">By continuing you agree to TeeTimeCaddie\'s %1$s and %2$s.</string>
     <string name="auth_legal_terms">Terms</string>

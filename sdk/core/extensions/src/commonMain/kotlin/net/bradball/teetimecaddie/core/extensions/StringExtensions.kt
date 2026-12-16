@@ -12,9 +12,8 @@ fun String.cleanName(): String = trim().replace(WHITESPACE_RUN, " ")
  * Matches text that at least *looks* like an email address: something, an `@`, something, a dot,
  * something — with no whitespace anywhere.
  *
- * Deliberately loose. This gates whether the credentials screen's buttons are enabled, so its job
- * is only to keep a half-typed address from enabling them. Whether the address actually exists is
- * the auth service's answer, not a regex's.
+ * Deliberately loose: its only job is to keep a half-typed address from counting as valid.
+ * Whether the address actually exists is the auth service's answer, not a regex's.
  */
 private val EMAIL_REGEX = Regex("""\S+@\S+\.\S+""")
 
