@@ -6,8 +6,7 @@ import net.bradball.teetimecaddie.core.models.previewGameInvitee
 import net.bradball.teetimecaddie.core.models.previewGameList
 import net.bradball.teetimecaddie.core.models.previewGamePlayerList
 import net.bradball.teetimecaddie.core.models.previewPlayer
-import net.bradball.teetimecaddie.features.games.dateAndTime
-import net.bradball.teetimecaddie.features.games.joinableTeeTime
+import net.bradball.teetimecaddie.features.games.extensions.dateAndTime
 
 /**
  * One invitation waiting for the player's answer, already formatted.

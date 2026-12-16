@@ -5,11 +5,13 @@ import kotlinx.coroutines.ensureActive
 import net.bradball.teetimecaddie.core.analytics.AnalyticsEvent
 import net.bradball.teetimecaddie.core.analytics.EventManager
 import net.bradball.teetimecaddie.core.analytics.LoggableExceptionTypes
-import net.bradball.teetimecaddie.core.extensions.isValidPhoneNumber
+import net.bradball.teetimecaddie.core.extensions.cleanName
 import net.bradball.teetimecaddie.core.extensions.toPhoneDigits
 import net.bradball.teetimecaddie.core.models.InviteList
 import net.bradball.teetimecaddie.core.models.NewInvitee
 import net.bradball.teetimecaddie.core.models.TtcResult
+import net.bradball.teetimecaddie.features.games.extensions.check
+import net.bradball.teetimecaddie.features.games.extensions.toNewInvitees
 
 /**
  * Adds people to an [InviteList]'s chosen people, either from the device's contacts or from a name
@@ -91,7 +93,7 @@ class ContactsRepositoryImpl(
     override fun chooseEnteredPerson(list: InviteList, name: String, phone: String): ManualInviteeResult {
         val check = list.check(name, phone)
         if (!check.isValid) return ManualInviteeResult.Rejected(check)
-        val person = NewInvitee(name = cleanName(name), phone = phone.toPhoneDigits())
+        val person = NewInvitee(name = name.cleanName(), phone = phone.toPhoneDigits())
         eventManager.logEvent(AnalyticsEvent.AddManualInvitee)
         return ManualInviteeResult.Chosen(person = person, list = list.choose(listOf(person)))
     }
@@ -116,17 +118,3 @@ class ContactsRepositoryImpl(
         return TtcResult.Success(contacts)
     }
 }
-
-/**
- * The contacts as people to invite, sorted by name ignoring case: see
- * [ContactsRepository.choosePickedContacts]. Names and numbers lose surrounding spaces; numbers
- * otherwise keep the form they were written in, for display.
- */
-private fun List<DeviceContact>.toNewInvitees(): List<NewInvitee> =
-    mapNotNull { contact ->
-        val name = contact.name.trim()
-        if (name.isEmpty()) return@mapNotNull null
-        val usable = contact.phones.filter { it.number.isValidPhoneNumber }
-        val phone = usable.firstOrNull { it.isMobile } ?: usable.firstOrNull() ?: return@mapNotNull null
-        NewInvitee(name = name, phone = phone.number.trim())
-    }.sortedBy { it.name.lowercase() }

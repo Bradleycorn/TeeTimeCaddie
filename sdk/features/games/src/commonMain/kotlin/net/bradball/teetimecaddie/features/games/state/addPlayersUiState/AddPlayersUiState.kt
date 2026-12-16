@@ -10,7 +10,7 @@ import net.bradball.teetimecaddie.core.models.previewInviteList
 import net.bradball.teetimecaddie.features.games.ContactsRepository
 import net.bradball.teetimecaddie.features.games.GMR
 import net.bradball.teetimecaddie.features.games.ManualInviteeResult
-import net.bradball.teetimecaddie.features.games.check
+import net.bradball.teetimecaddie.features.games.extensions.check
 
 /**
  * The Add players sheet, while it's open: people chosen from contacts or entered by name and

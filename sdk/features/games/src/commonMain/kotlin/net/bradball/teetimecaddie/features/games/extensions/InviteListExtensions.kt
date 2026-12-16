@@ -1,10 +1,11 @@
-package net.bradball.teetimecaddie.features.games
+package net.bradball.teetimecaddie.features.games.extensions
 
 import net.bradball.teetimecaddie.core.extensions.PHONE_NUMBER_LENGTH
 import net.bradball.teetimecaddie.core.extensions.toPhoneDigits
 import net.bradball.teetimecaddie.core.models.InviteList
 import net.bradball.teetimecaddie.core.models.InviteePhoneError
 import net.bradball.teetimecaddie.core.models.ManualInviteeCheck
+import net.bradball.teetimecaddie.features.games.ContactsRepository
 
 /**
  * What's wrong, if anything, with a name and phone number entered to be chosen for this list.
