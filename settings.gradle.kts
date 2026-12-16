@@ -16,7 +16,6 @@ dependencyResolutionManagement {
 rootProject.name = "TeeTimeCaddie"
 include(":android:app")
 include(":sdk")
-include(":sdk:core:network")
 include(":sdk:core:analytics")
 include(":sdk:core:extensions")
 include(":sdk:features:auth")
