@@ -12,7 +12,7 @@ data class NewInvitee(
 ) {
     /** Just the first name: "Matt" from "Matt Chen". */
     val firstName: String
-        get() = name.trim().substringBefore(' ')
+        get() = firstName(name)
 
     /** The single uppercase letter shown in the invitee's avatar. */
     val initial: String

@@ -52,8 +52,6 @@
     <!-- Content description for an invitee row's remove button, and on iOS the label of a selected person's chip in Add players. "Remove Matt Chen" -->
     <string name="new_game_remove_invitee">Remove %1$s</string>
     <string name="new_game_publish_button">Publish game</string>
-    <!-- Spoken label for the Android ✕ that leaves New game. -->
-    <string name="new_game_close">Close</string>
 
     <!-- ==== Add players sheet (TTC-73) ==== -->
     <string name="add_players_title">Add players</string>

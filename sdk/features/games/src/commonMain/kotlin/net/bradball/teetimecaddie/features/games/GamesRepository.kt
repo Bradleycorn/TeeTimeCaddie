@@ -18,6 +18,7 @@ import net.bradbal.teetimecaddie.core.storage.documents.GameDocument
 import net.bradball.teetimecaddie.core.analytics.AnalyticsEvent
 import net.bradball.teetimecaddie.core.analytics.EventManager
 import net.bradball.teetimecaddie.core.analytics.LoggableExceptionTypes
+import net.bradball.teetimecaddie.core.extensions.cleanName
 import net.bradball.teetimecaddie.core.extensions.isValidPhoneNumber
 import net.bradball.teetimecaddie.core.extensions.toPhoneDigits
 import net.bradball.teetimecaddie.core.models.Game
@@ -29,6 +30,9 @@ import net.bradball.teetimecaddie.core.models.NewInvitee
 import net.bradball.teetimecaddie.core.models.Player
 import net.bradball.teetimecaddie.core.models.TtcLookup
 import net.bradball.teetimecaddie.core.models.TtcResult
+import net.bradball.teetimecaddie.features.games.extensions.toDocument
+import net.bradball.teetimecaddie.features.games.extensions.toInviteesDocument
+import net.bradball.teetimecaddie.features.games.extensions.toModel
 
 /**
  * Games: publishing them, reading them back, and recording answers to their invitations.
@@ -52,8 +56,8 @@ interface GamesRepository {
      * name it came with, and the organizer's own number is skipped — they are already playing.
      *
      * Once called, the publish runs to completion even if the caller is cancelled: only the wait
-     * for the result is abandoned, so leaving a screen mid-publish never leaves it unknown whether
-     * the game was created.
+     * for the result is abandoned, so a caller that stops waiting mid-publish never leaves it
+     * unknown whether the game was created.
      *
      * @param organizer The player publishing the game, who becomes its organizer.
      * @param courseName The course's name, as entered. Leading and trailing spaces are ignored.
@@ -206,8 +210,8 @@ class GamesRepositoryImpl(
             is TtcResult.Failure -> return classified
         }
 
-        val key = courseKey(courseName)
-        val newCourse = CourseDocument(name = cleanCourseName(courseName), nameKey = key)
+        val key = courseName.cleanName().lowercase().replace('/', '-')
+        val newCourse = CourseDocument(name = courseName.cleanName(), nameKey = key)
         val teeTime = GameTeeTime(
             time = time,
             slots = slots,
@@ -254,7 +258,7 @@ class GamesRepositoryImpl(
                 (playing + invited)
                     .distinctBy { it.id }
                     .map { it.toModel() }
-                    .sortedWith(compareBy({ it.date }, { it.teeTimes.firstOrNull()?.time }))
+                    .sortedWith(compareBy({ it.date }, { it.firstTeeTime?.time }))
             }
         }
         .map<_, TtcResult<List<Game>>> { TtcResult.Success(it) }

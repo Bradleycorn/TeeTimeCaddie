@@ -1,7 +1,5 @@
 package net.bradball.teetimecaddie.features.games.state.gamesListUiState
 
-import net.bradball.teetimecaddie.core.models.Game
-import net.bradball.teetimecaddie.core.models.InviteStatus
 import net.bradball.teetimecaddie.core.models.LocalizedText
 import net.bradball.teetimecaddie.features.games.GMR
 
@@ -29,20 +27,3 @@ enum class GameFillStatus {
             }
         )
 }
-
-/**
- * Whether confirmed players hold every slot of the tee time invitees join, or the game has no
- * tee time. A full game takes no more yeses.
- */
-internal val Game.isFull: Boolean
-    // Every game has exactly one tee time for now, and it is the one an invitee joins.
-    get() = teeTimes.firstOrNull().let { it == null || it.openSlots == 0 }
-
-/** How full this game is: see [GameFillStatus]. */
-internal val Game.fillStatus: GameFillStatus
-    get() {
-        if (isFull) return GameFillStatus.FULL
-        val openSlots = teeTimes.first().openSlots
-        val unanswered = invitees.count { it.status == InviteStatus.PENDING }
-        return if (unanswered < openSlots) GameFillStatus.OPEN else GameFillStatus.PENDING
-    }

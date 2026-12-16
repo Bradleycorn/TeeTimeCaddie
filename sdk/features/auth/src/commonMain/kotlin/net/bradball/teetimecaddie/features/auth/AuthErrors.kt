@@ -6,9 +6,6 @@ import net.bradball.teetimecaddie.core.models.GR
 /**
  * The ways authentication can fail, as the app needs to talk about them.
  *
- * Replaces a taxonomy that collapsed every sign-in failure into one case, so a dropped connection
- * and a disabled account both read to the user as "wrong password".
- *
  * Note what is *absent*: there is no "no account for that email" case. With Firebase email
  * enumeration protection enabled, the sign-in endpoint cannot distinguish an unknown address from
  * a wrong password, so [INVALID_CREDENTIALS] covers both. Profile-side failures — a phone number

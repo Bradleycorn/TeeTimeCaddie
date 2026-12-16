@@ -5,9 +5,6 @@ import dev.gitlive.firebase.auth.auth
 import dev.gitlive.firebase.firestore.firestore
 import dev.gitlive.firebase.storage.storage
 import net.bradbal.teetimecaddie.core.storage.StorageModule
-import net.bradbal.teetimecaddie.core.storage.provideGameStorage
-import net.bradbal.teetimecaddie.core.storage.providePlayerPhotoStorage
-import net.bradbal.teetimecaddie.core.storage.providePlayerStorage
 import net.bradball.teetimecaddie.core.analytics.EventManager
 import net.bradball.teetimecaddie.features.auth.AuthRepository
 import net.bradball.teetimecaddie.features.auth.AuthRepositoryImpl
@@ -87,22 +84,17 @@ class TeeTimeCaddieSdk private constructor(useLocalResources: Boolean, private v
                 persistenceEnabled = false,
                 sslEnabled = false
             )
-            // Avatars are the only thing we put in Cloud Storage, and they were going to the real
-            // bucket in debug builds because this line was missing — the emulator suite was only
-            // ever wired up for auth and firestore.
+            // Avatars are the only thing kept in Cloud Storage; debug builds keep them in the
+            // emulator too.
             Firebase.storage.useEmulator(FirebaseConfig.debugHost.ip, FirebaseConfig.storageDebugPort)
         }
     }
 
     // Deliberately NOT @ThreadLocal. On Kotlin/Native that annotation makes `instance` per-thread,
     // so getInstance() off the main thread would build a second SDK — with its own lazy
-    // sessionManager and its own sessionState flow — defeating the singletons above. The iOS app
-    // used to paper over that with a defensive re-initialize in its DI container.
+    // sessionManager and its own sessionState flow — defeating the singletons above.
     companion object {
         private var instance: TeeTimeCaddieSdk? = null
-
-        val isInitialized: Boolean
-            get() = instance != null
 
         fun getInstance(): TeeTimeCaddieSdk {
             return instance ?: throw IllegalStateException("TeeTimeCaddieSdk not initialized")

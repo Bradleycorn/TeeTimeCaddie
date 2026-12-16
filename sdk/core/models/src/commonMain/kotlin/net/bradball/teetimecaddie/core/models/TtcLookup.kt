@@ -31,9 +31,6 @@ sealed class TtcLookup<out T> {
 
     /** The value if the read succeeded and found something, null otherwise. */
     fun getOrNull(): T? = (this as? Success)?.data
-
-    /** The error if the read failed, null otherwise. */
-    fun errorOrNull(): TeeTimeCaddieException? = (this as? Failure)?.error
 }
 
 /** Transform a found value. Absence and failure both pass through untouched. */

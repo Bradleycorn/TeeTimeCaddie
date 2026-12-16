@@ -1,10 +1,16 @@
 package net.bradball.teetimecaddie.core.extensions
 
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class StringExtensionsTest {
+
+    @Test
+    fun cleanName_keepsCaseButTidiesSpaces() {
+        assertEquals("Pebble Beach", "  Pebble \t  Beach ".cleanName())
+    }
 
     @Test
     fun isValidEmail_acceptsAddressesThatLookLikeAddresses() {

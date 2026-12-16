@@ -40,9 +40,8 @@ internal fun Game.rsvpFor(phone: String): RsvpUiState? {
         InviteStatus.ACCEPTED -> RsvpUiState.Accepted
         InviteStatus.DECLINED -> RsvpUiState.Declined
         InviteStatus.PENDING -> {
-            // Every game has exactly one tee time for now, and it is the one an invitee joins.
-            val teeTime = teeTimes.firstOrNull()
-            val title = organizerFirstName()?.let { LocalizedText(GMR.strings.game_details_rsvp_title, listOf(it)) }
+            val teeTime = joinableTeeTime
+            val title = organizer?.firstName?.let { LocalizedText(GMR.strings.game_details_rsvp_title, listOf(it)) }
             if (teeTime == null || teeTime.openSlots == 0) {
                 RsvpUiState.Pending(
                     prompt = LocalizedText(GMR.strings.game_details_rsvp_full, listOf(teeTime?.slots?.toString().orEmpty())),

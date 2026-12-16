@@ -33,8 +33,7 @@ private const val DATE_FIELD = "date"
  * Each invitee is stored as their own document under the game. Every game read here comes back
  * with its [GameDocument.invitees] filled in from those documents, and publishing writes them.
  *
- * An interface, unlike the older storage classes, so `GamesRepository` can be tested against an
- * in-memory fake without Firebase.
+ * An interface so `GamesRepository` can be tested against an in-memory fake without Firebase.
  */
 interface GameStorage {
 
@@ -244,11 +243,12 @@ class FirestoreGameStorage : GameStorage {
     private fun GameDocument.withInvitees(invitees: Map<String, GameInviteeDocument>): GameDocument =
         copy(invitees = invitees).also { it.id = id }
 
-    // array-contains plus a range on `date` needs a composite index per array field, declared in
-    // firebase/firestore.indexes.json. Filtering on the server keeps reads from growing with every
-    // game a player has ever played.
     /**
      * Observe the games whose [arrayField] list holds [value], on or after [from].
+     *
+     * Filtered on the server, so reads don't grow with every game a player has ever played.
+     * array-contains plus a range on `date` needs a composite index per array field, declared in
+     * firebase/firestore.indexes.json.
      *
      * @param arrayField The name of a list field on the game, such as `playerIds`.
      * @param value The entry to look for in that list, such as a player's id.

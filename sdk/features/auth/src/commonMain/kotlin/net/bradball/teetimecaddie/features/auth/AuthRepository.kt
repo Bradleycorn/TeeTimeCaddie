@@ -12,7 +12,6 @@ import net.bradball.teetimecaddie.core.analytics.EventManager
 import net.bradball.teetimecaddie.core.analytics.LoggableExceptionTypes
 import net.bradball.teetimecaddie.core.extensions.isValidEmail
 import net.bradball.teetimecaddie.core.models.TtcResult
-import kotlin.coroutines.coroutineContext
 
 /**
  * Firebase Auth accounts: creating them, signing in and out, and keeping the session current.

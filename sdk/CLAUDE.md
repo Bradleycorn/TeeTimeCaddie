@@ -29,29 +29,20 @@ object.
 
 For example:
 ```kotlin
-data class TeeTime(
-    val id: String?,
-    val createdBy: String,
-    val course: String,
-    val date: LocalDate,
-    val time: LocalTime,
-    val numberOfPlayers: Int
+data class Course(
+    val id: String,
+    val name: String
 )
 
-val previewTeeTime = TeeTime(
-    id = "previewTime",
-    createdBy = "Brad",
-    course = "Persimmon Ridge",
-    date = Clock.System.todayIn(TimeZone.currentSystemDefault()),
-    time = LocalTime(9, 0),
-    numberOfPlayers = 4
+val previewCourse = Course(
+    id = "persimmon ridge",
+    name = "Persimmon Ridge"
 )
 
-val previewTeeTimeList = listOf(
-    previewTeeTime.copy(time = LocalTime(10, 0)),
-    previewTeeTime.copy(time = LocalTime(11, 0)),
-    previewTeeTime.copy(time = LocalTime(12, 0)),
-    previewTeeTime.copy(time = LocalTime(13, 0))
+val previewCourseList = listOf(
+    previewCourse,
+    Course(id = "pebble beach", name = "Pebble Beach"),
+    Course(id = "valhalla", name = "Valhalla")
 )
 ```
 
@@ -62,39 +53,54 @@ preview variables. For example:
 
 data class SomeContainer(
     val id: String,
-    val teeTime: TeeTime
+    val course: Course
 )
 
 val previewSomeContainer = SomeContainer(
     id = "previewcontainer",
-    teeTime = previewTeeTime
+    course = previewCourse
 )
 ```
 
-- **:`sdk:core:extensions`** - Found in the `sdk/core/extensions` folder, this module provides convenience
+- **`:sdk:core:extensions`** - Found in the `sdk/core/extensions` folder, this module provides convenience
   utility extension methods and properties on common and primitive types used across both the shared KMP SDK as well
   as the apps. Check here when writing code for methods and properties that can be used to make code
   shorter and easier to read and maintain.
-- **:`sdk:core:analytics`** - Provides a single, shared abstraction layer for logging Analytics Events,
+- **`:sdk:core:analytics`** - Provides a single, shared abstraction layer for logging Analytics Events,
   Performance Traces, and Errors to any provider.
 
 #### Feature Modules
 These modules use a Repository Pattern to abstract data access and contain most business logic.
-Modules are defined for each major app feature/section. These modules are defined as sub-modules
-under the `:sdk:features` modules, for example, an authentication module `:sdk:features:auth`
-(located at `sdk/features/auth`), or a module for tee time CRUD operations `:sdk:features:teetimes`
-(located at `sdk/features/teetimes`). These modules consume the other public and private core modules
-and use them to execute business logic and provide data to the applications.
+Modules are defined for each major app feature/section, as sub-modules under `:sdk:features`:
 
-Feature modules should also define extension methods for converting "private" data model instances
-(such as `*Document` storage models and `*Network` response models) to instance of public
-data models that are defined in the `:sdk:core:models` module, as well as converting between private
-data model instances. These methods should follow a standardized pattern:
+- **`:sdk:features:auth`** - Signing in and out, and creating accounts.
+- **`:sdk:features:games`** - Publishing games, reading them back, choosing who to invite, and answering
+  invitations.
+- **`:sdk:features:players`** - Player profiles.
 
-- `.toModel(): SomeDataModel` - `.toModel()` methods should be defined as extensions on storage
-  and network models to convert them to data model instances.
-- `.toDocument(): SomeDocument` - `.toDocument()` methods should be defined as extensions on
-  data models and network response models to convert them to documents for storage.
+These modules consume the other public and private core modules and use them to execute business
+logic and provide data to the applications.
+
+Feature modules also define the extension methods that convert between "private" storage models
+(`*Document`) and the public data models in `:sdk:core:models`. They follow a standard pattern:
+
+- `.toModel(): SomeDataModel` - an extension on a storage model that converts it to a data model.
+- `.toDocument(): SomeDocument` - an extension on a data model that converts it to a document for
+  storage.
+
+Keep these mappers `internal`. `:sdk:core:storage` is an implementation-only dependency of `:sdk`, so
+a document type in a public signature would drag storage types across the iOS framework boundary.
+
+**Where extensions go.** In a feature module, every extension on a data model goes in one file named
+for that model, `<Model>Extensions.kt`, together with the storage mappers that produce that model. For
+example, the games module's `extensions/GameExtensions.kt` holds the extensions on `Game` and
+`GameDocument.toModel()`. Don't put an extension in a file near where it is used.
+
+- If an extension is simple, generic and reusable, make it a property on the model instead, like
+  `Game.firstTeeTime`.
+- Extensions on common and primitive types go in `:sdk:core:extensions`.
+- The exception is a function that builds a UI-state type from a model, such as
+  `Game.toDetailsUiState()`. It stays beside the UI-state type it builds.
 
 ### Private Modules
 The KMP SDK also includes a set of "private" modules, which are modules that are consumed by
@@ -103,25 +109,19 @@ applications. They include:
 
 #### Storage
 The `:sdk:core:storage` module (found in the `sdk/core/storage` folder) contains classes, objects,
-and data structures for persisting application data, both locally and in the cloud.
+and data structures for persisting application data in the cloud.
 
-**Local Settings** - Within the `:sdk:core:storage` module, the **multiplatform-settings** library is used
-to provide a common API abstraction for storing key value data such as user settings via
-SharedPreferences on Android and NSUserDefaults on iOS.
+**Firestore** - Structured data is stored in Firebase Firestore. `Document` classes (for example
+`PlayerDocument` and `GameDocument`) model Firestore documents, and storage types (for example
+`PlayerStorage` and `GameStorage`) provide an API for CRUD operations on them. `GameStorage` is an
+interface, so `GamesRepository` can be tested against an in-memory fake.
 
-**Firestore Storage** - Firebase Firestore is used to persist structured data in the cloud.
-`Document` classes (for example `PlayerDocument` and `TeeTimeDocument`) model firestore documents
-and `Storage` classes (for example `PlayerStorage` and `TeeTimeStorage`) provide an api for
-CRUD operations on documents.
-
-#### Network
-The `:sdk:core:network` module (found in the `sdk/core/network` folder) contains classes, objects, and
-data structures for making http network requests, using the `ktor` networking library.
+**Cloud Storage** - Player avatars are stored in Firebase Cloud Storage, through `PlayerPhotoStorage`.
 
 ## Dependency Injection
 
 The modules that make up the shared KMP SDK use a "do-it-yourself" dependency injection system.
 Gradle modules contain a `*Module` class (for example, `StorageModule` in the
-`:sdk:core:storage` module) that is responsible fore creating and providing instances of classes
+`:sdk:core:storage` module) that is responsible for creating and providing instances of classes
 defined in the module. The `TeeTimeCaddieSdk` creates and uses instances of the `*Module` classes
 to obtain instances and expose them to the consuming android and ios applications.

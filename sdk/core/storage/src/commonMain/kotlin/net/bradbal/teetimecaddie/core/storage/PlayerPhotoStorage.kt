@@ -10,7 +10,7 @@ private const val AVATAR_CONTENT_TYPE = "image/jpeg"
 private fun avatarPath(playerId: String) = "players/$playerId/avatar.jpg"
 
 /** The largest avatar the storage rules will accept. Callers should downscale well below this. */
-const val MAX_AVATAR_BYTES = 5 * 1024 * 1024
+internal const val MAX_AVATAR_BYTES = 5 * 1024 * 1024
 
 /**
  * Manage storage of player avatars in cloud storage.
@@ -40,15 +40,6 @@ class PlayerPhotoStorage {
         val ref = storage.reference(avatarPath(playerId))
         ref.putData(bytes.toStorageData(), FirebaseStorageMetadata(contentType = AVATAR_CONTENT_TYPE))
         return ref.getDownloadUrl()
-    }
-
-    /**
-     * Delete a player's avatar.
-     *
-     * @param playerId The Firebase Auth user id for the player.
-     */
-    suspend fun deleteAvatar(playerId: String) {
-        storage.reference(avatarPath(playerId)).delete()
     }
 }
 

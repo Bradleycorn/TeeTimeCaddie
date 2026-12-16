@@ -3,7 +3,6 @@ package net.bradball.teetimecaddie.features.games.state.gameDetailsUiState
 import net.bradball.teetimecaddie.core.extensions.formattedTime
 import net.bradball.teetimecaddie.core.extensions.toPhoneDigits
 import net.bradball.teetimecaddie.core.extensions.weekdayMonthDay
-import net.bradball.teetimecaddie.core.models.AvatarTone
 import net.bradball.teetimecaddie.core.models.Game
 import net.bradball.teetimecaddie.core.models.GamePlayer
 import net.bradball.teetimecaddie.core.models.InviteStatus
@@ -16,8 +15,7 @@ import net.bradball.teetimecaddie.core.models.previewGamePlayerList
 import net.bradball.teetimecaddie.core.models.previewPlayer
 import net.bradball.teetimecaddie.core.models.previewPlayerList
 import net.bradball.teetimecaddie.features.games.GMR
-import net.bradball.teetimecaddie.features.games.GameErrors
-import net.bradball.teetimecaddie.features.games.GameException
+import net.bradball.teetimecaddie.features.games.extensions.avatarTone
 
 /**
  * A game's details, already formatted, as the signed-in player sees them. The case is the view:
@@ -74,7 +72,7 @@ sealed interface GameUiState {
  * neither organized it nor were invited to it.
  *
  * Invitees belong to the game rather than to a tee time, so those who haven't answered are listed
- * under the first tee time — for now every game has exactly one. Someone who said yes holds a slot
+ * under the first tee time, the one an invitee joins. Someone who said yes holds a slot
  * and is listed with the slot holders; someone who said no is listed only in the organizer's
  * Declined section. Only the tee time's players count toward how full it is.
  *
@@ -85,7 +83,7 @@ sealed interface GameUiState {
  * @param respondingFor The number of the invitee whose response sheet the organizer has open, or
  *   null while it's closed. Formatting is ignored. Ignored outside the organizer's view.
  */
-fun Game.toUiState(viewer: Player, respondingFor: String? = null): GameUiState? {
+internal fun Game.toUiState(viewer: Player, respondingFor: String? = null): GameUiState? {
     val viewerPhone = viewer.phone.toPhoneDigits()
     val isOrganizer = isOrganizer(viewer.id)
     val rsvp = rsvpFor(viewerPhone)
@@ -99,7 +97,7 @@ fun Game.toUiState(viewer: Player, respondingFor: String? = null): GameUiState? 
             id = phone,
             initial = initial,
             name = name,
-            tone = if (organizedGame) AvatarTone.SECONDARY else AvatarTone.forName(name),
+            tone = avatarTone(organizerId),
             status = if (organizedGame) TeeTimePlayerStatus.ORGANIZER else TeeTimePlayerStatus.CONFIRMED,
             // By number rather than id: a seat the organizer filled for someone before they had
             // an account carries no id, but it carries the number they were invited by.
@@ -150,8 +148,7 @@ fun Game.toUiState(viewer: Player, respondingFor: String? = null): GameUiState? 
                 .map { DeclinedInviteeUiState(initial = it.initial, name = it.name) },
             responseSheet = respondingFor
                 ?.let { phone -> pending.firstOrNull { it.phone == phone.toPhoneDigits() } }
-                // Every game has exactly one tee time for now, and it is the one an invitee joins.
-                ?.let { invitee -> this.teeTimes.firstOrNull()?.let { responseSheetFor(invitee, it) } }
+                ?.let { invitee -> joinableTeeTime?.let { responseSheetFor(invitee, it) } }
         )
     } else {
         GameUiState.Invitee(
@@ -159,17 +156,11 @@ fun Game.toUiState(viewer: Player, respondingFor: String? = null): GameUiState? 
             date = date.weekdayMonthDay,
             teeTimes = teeTimes,
             rsvp = rsvp,
-            organizedBy = organizerFirstName()
+            organizedBy = organizer?.firstName
                 ?.let { LocalizedText(GMR.strings.game_details_organized_by, listOf(date.weekdayMonthDay, it)) }
         )
     }
 }
-
-/** The organizer's first name, from the slot they hold, e.g. "Brad". Null if they hold none. */
-internal fun Game.organizerFirstName(): String? = teeTimes
-    .flatMap { it.players }
-    .firstOrNull { it.playerId == organizerId }
-    ?.name?.trim()?.substringBefore(' ')
 
 /** [previewGame] as its organizer sees it: one player and three open slots. */
 val previewGameUiState = previewGame.toUiState(viewer = previewPlayer) as GameUiState.Organizer

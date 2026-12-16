@@ -16,9 +16,7 @@ kotlin {
         namespace = "net.bradball.teetimecaddie"
         compileSdk = 36
         minSdk = 24
-        // Every other SDK module pins this. :sdk did not, so it compiled to Java 21 bytecode while
-        // the Android app expects 17 — invisible until a :sdk type (SessionManager) first appeared
-        // in KSP-generated Java and javac had to read the class file.
+        // Matches the JVM 17 target the other SDK modules and the Android app use.
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_17)
         }
@@ -70,7 +68,6 @@ kotlin {
             api(project(":sdk:features:games"))
             api(project(":sdk:features:players"))
             implementation(project(":sdk:core:storage"))
-            implementation(libs.multiplatform.settings)
             implementation(libs.firebase.mpp.auth)
             implementation(libs.firebase.mpp.firestore)
             // Only so the init block can point Storage at the emulator; the actual avatar

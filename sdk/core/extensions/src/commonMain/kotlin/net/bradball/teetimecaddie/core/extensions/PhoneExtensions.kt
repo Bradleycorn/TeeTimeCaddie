@@ -8,7 +8,7 @@ const val PHONE_NUMBER_LENGTH = 10
  *
  * `"(502) 555-1234".digitsOnly == "5025551234"`
  */
-val String.digitsOnly: String
+internal val String.digitsOnly: String
     get() = filter { it.isDigit() }
 
 /**

@@ -24,9 +24,13 @@ data class GamePlayer(
     val name: String,
     val phone: String
 ) {
+    /** Just the first name: "Brad" from "Brad Ball". */
+    val firstName: String
+        get() = firstName(name)
+
     /** The single uppercase letter shown in the player's avatar. */
     val initial: String
-        get() = name.trim().take(1).uppercase()
+        get() = avatarInitial(name)
 }
 
 /**
@@ -53,8 +57,7 @@ data class GameTeeTime(
 /**
  * An outing an organizer has set up: a course, a date and the tee times booked for it.
  *
- * A game holds a list of tee times so that later work can add more than one. For now every game
- * has exactly one.
+ * A game holds a list of tee times, and every game has exactly one.
  *
  * @property id The game's unique id.
  * @property organizerId The player who created the game.
@@ -81,6 +84,25 @@ data class Game(
 
     /** The invitee invited by [phone], digits only, or null if nobody was. */
     fun inviteeFor(phone: String): GameInvitee? = invitees.firstOrNull { it.phone == phone }
+
+    /** The game's earliest tee time, the one it is shown and sorted by. Null if it has none. */
+    val firstTeeTime: GameTeeTime?
+        get() = teeTimes.firstOrNull()
+
+    /** The tee time an invitee joins when they say yes: the game's first. Null if it has none. */
+    val joinableTeeTime: GameTeeTime?
+        get() = firstTeeTime
+
+    /**
+     * Whether confirmed players hold every slot of [joinableTeeTime], or the game has no tee time.
+     * A full game takes no more yeses.
+     */
+    val isFull: Boolean
+        get() = joinableTeeTime.let { it == null || it.openSlots == 0 }
+
+    /** The organizer's own slot, or null if they hold none. */
+    val organizer: GamePlayer?
+        get() = teeTimes.flatMap { it.players }.firstOrNull { it.playerId == organizerId }
 }
 
 val previewGamePlayer = GamePlayer(
