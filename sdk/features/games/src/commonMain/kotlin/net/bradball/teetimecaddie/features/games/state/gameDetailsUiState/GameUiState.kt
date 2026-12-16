@@ -3,7 +3,6 @@ package net.bradball.teetimecaddie.features.games.state.gameDetailsUiState
 import net.bradball.teetimecaddie.core.extensions.formattedTime
 import net.bradball.teetimecaddie.core.extensions.toPhoneDigits
 import net.bradball.teetimecaddie.core.extensions.weekdayMonthDay
-import net.bradball.teetimecaddie.core.models.AvatarTone
 import net.bradball.teetimecaddie.core.models.Game
 import net.bradball.teetimecaddie.core.models.GamePlayer
 import net.bradball.teetimecaddie.core.models.InviteStatus
@@ -18,6 +17,8 @@ import net.bradball.teetimecaddie.core.models.previewPlayerList
 import net.bradball.teetimecaddie.features.games.GMR
 import net.bradball.teetimecaddie.features.games.GameErrors
 import net.bradball.teetimecaddie.features.games.GameException
+import net.bradball.teetimecaddie.features.games.joinableTeeTime
+import net.bradball.teetimecaddie.features.games.state.avatarTone
 
 /**
  * A game's details, already formatted, as the signed-in player sees them. The case is the view:
@@ -99,7 +100,7 @@ internal fun Game.toUiState(viewer: Player, respondingFor: String? = null): Game
             id = phone,
             initial = initial,
             name = name,
-            tone = if (organizedGame) AvatarTone.SECONDARY else AvatarTone.forName(name),
+            tone = avatarTone(organizerId),
             status = if (organizedGame) TeeTimePlayerStatus.ORGANIZER else TeeTimePlayerStatus.CONFIRMED,
             // By number rather than id: a seat the organizer filled for someone before they had
             // an account carries no id, but it carries the number they were invited by.
@@ -150,8 +151,7 @@ internal fun Game.toUiState(viewer: Player, respondingFor: String? = null): Game
                 .map { DeclinedInviteeUiState(initial = it.initial, name = it.name) },
             responseSheet = respondingFor
                 ?.let { phone -> pending.firstOrNull { it.phone == phone.toPhoneDigits() } }
-                // Every game has exactly one tee time for now, and it is the one an invitee joins.
-                ?.let { invitee -> this.teeTimes.firstOrNull()?.let { responseSheetFor(invitee, it) } }
+                ?.let { invitee -> joinableTeeTime?.let { responseSheetFor(invitee, it) } }
         )
     } else {
         GameUiState.Invitee(
@@ -169,7 +169,7 @@ internal fun Game.toUiState(viewer: Player, respondingFor: String? = null): Game
 internal fun Game.organizerFirstName(): String? = teeTimes
     .flatMap { it.players }
     .firstOrNull { it.playerId == organizerId }
-    ?.name?.trim()?.substringBefore(' ')
+    ?.firstName
 
 /** [previewGame] as its organizer sees it: one player and three open slots. */
 val previewGameUiState = previewGame.toUiState(viewer = previewPlayer) as GameUiState.Organizer

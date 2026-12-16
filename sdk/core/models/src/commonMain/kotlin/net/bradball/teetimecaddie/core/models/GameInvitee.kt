@@ -21,7 +21,7 @@ data class GameInvitee(
 ) {
     /** The single uppercase letter shown in the invitee's avatar. */
     val initial: String
-        get() = name.trim().take(1).uppercase()
+        get() = avatarInitial(name)
 
     /** The color of the invitee's avatar, the same one they get wherever they appear. */
     val avatarTone: AvatarTone

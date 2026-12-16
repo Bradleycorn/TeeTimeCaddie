@@ -18,13 +18,13 @@ data class Player(
     val phone: String,
     val photoUrl: String? = null
 ) {
-    /** Just the first name — "Brad" from "Brad Ball". Used by the welcome confirmations. */
+    /** Just the first name: "Brad" from "Brad Ball". */
     val firstName: String
-        get() = name.trim().substringBefore(' ')
+        get() = firstName(name)
 
     /** The single uppercase letter shown in place of a photo when [photoUrl] is null. */
     val initial: String
-        get() = name.trim().take(1).uppercase()
+        get() = avatarInitial(name)
 
     /** [phone] formatted for display, e.g. `"(502) 555-1234"`. */
     val formattedPhone: String

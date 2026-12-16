@@ -7,6 +7,7 @@ import net.bradball.teetimecaddie.core.models.previewGameList
 import net.bradball.teetimecaddie.core.models.previewGamePlayerList
 import net.bradball.teetimecaddie.core.models.previewPlayer
 import net.bradball.teetimecaddie.features.games.dateAndTime
+import net.bradball.teetimecaddie.features.games.joinableTeeTime
 
 /**
  * One invitation waiting for the player's answer, already formatted.
@@ -30,8 +31,7 @@ internal fun Game.toInviteRowUiState(): InviteRowUiState = InviteRowUiState(
     id = id,
     course = course.name,
     dateAndTime = dateAndTime(),
-    // Every game has exactly one tee time for now, and it is the one an invitee joins.
-    players = teeTimes.firstOrNull()?.players.orEmpty().map { it.toAvatarUiState(organizerId) },
+    players = joinableTeeTime?.players.orEmpty().map { it.toAvatarUiState(organizerId) },
     isFull = isFull
 )
 

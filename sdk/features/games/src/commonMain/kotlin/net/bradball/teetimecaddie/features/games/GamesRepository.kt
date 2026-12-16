@@ -207,7 +207,7 @@ class GamesRepositoryImpl(
         }
 
         val key = courseKey(courseName)
-        val newCourse = CourseDocument(name = cleanCourseName(courseName), nameKey = key)
+        val newCourse = CourseDocument(name = cleanName(courseName), nameKey = key)
         val teeTime = GameTeeTime(
             time = time,
             slots = slots,
@@ -254,7 +254,7 @@ class GamesRepositoryImpl(
                 (playing + invited)
                     .distinctBy { it.id }
                     .map { it.toModel() }
-                    .sortedWith(compareBy({ it.date }, { it.teeTimes.firstOrNull()?.time }))
+                    .sortedWith(compareBy({ it.date }, { it.firstTeeTime?.time }))
             }
         }
         .map<_, TtcResult<List<Game>>> { TtcResult.Success(it) }
