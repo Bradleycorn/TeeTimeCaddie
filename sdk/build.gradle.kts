@@ -70,7 +70,6 @@ kotlin {
             api(project(":sdk:features:games"))
             api(project(":sdk:features:players"))
             implementation(project(":sdk:core:storage"))
-            implementation(libs.multiplatform.settings)
             implementation(libs.firebase.mpp.auth)
             implementation(libs.firebase.mpp.firestore)
             // Only so the init block can point Storage at the emulator; the actual avatar

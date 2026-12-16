@@ -103,11 +103,7 @@ applications. They include:
 
 #### Storage
 The `:sdk:core:storage` module (found in the `sdk/core/storage` folder) contains classes, objects,
-and data structures for persisting application data, both locally and in the cloud.
-
-**Local Settings** - Within the `:sdk:core:storage` module, the **multiplatform-settings** library is used
-to provide a common API abstraction for storing key value data such as user settings via
-SharedPreferences on Android and NSUserDefaults on iOS.
+and data structures for persisting application data in the cloud.
 
 **Firestore Storage** - Firebase Firestore is used to persist structured data in the cloud.
 `Document` classes (for example `PlayerDocument` and `TeeTimeDocument`) model firestore documents

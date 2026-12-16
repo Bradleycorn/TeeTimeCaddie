@@ -1,14 +1,9 @@
 package net.bradbal.teetimecaddie.core.storage
 
-import net.bradbal.teetimecaddie.core.storage.settings.TeeTimeCaddieSettings
+class StorageModule {
+    fun providePlayerStorage(): PlayerStorage = PlayerStorage()
 
-expect class StorageModule {
-    fun provideSettings(): TeeTimeCaddieSettings
+    fun providePlayerPhotoStorage(): PlayerPhotoStorage = PlayerPhotoStorage()
+
+    fun provideGameStorage(): GameStorage = FirestoreGameStorage()
 }
-
-
-fun StorageModule.providePlayerStorage(): PlayerStorage = PlayerStorage()
-
-fun StorageModule.providePlayerPhotoStorage(): PlayerPhotoStorage = PlayerPhotoStorage()
-
-fun StorageModule.provideGameStorage(): GameStorage = FirestoreGameStorage()
