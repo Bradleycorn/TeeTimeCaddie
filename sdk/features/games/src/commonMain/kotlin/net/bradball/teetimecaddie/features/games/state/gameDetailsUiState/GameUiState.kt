@@ -85,7 +85,7 @@ sealed interface GameUiState {
  * @param respondingFor The number of the invitee whose response sheet the organizer has open, or
  *   null while it's closed. Formatting is ignored. Ignored outside the organizer's view.
  */
-fun Game.toUiState(viewer: Player, respondingFor: String? = null): GameUiState? {
+internal fun Game.toUiState(viewer: Player, respondingFor: String? = null): GameUiState? {
     val viewerPhone = viewer.phone.toPhoneDigits()
     val isOrganizer = isOrganizer(viewer.id)
     val rsvp = rsvpFor(viewerPhone)
