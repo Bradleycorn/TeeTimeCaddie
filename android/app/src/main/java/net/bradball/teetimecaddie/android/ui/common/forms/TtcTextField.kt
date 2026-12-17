@@ -31,6 +31,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import net.bradball.teetimecaddie.android.theme.MyApplicationTheme
 import net.bradball.teetimecaddie.android.ui.common.icons.TtcIcons
+import net.bradball.teetimecaddie.android.ui.common.preview.ComponentPreviews
 
 /**
  * A single-line text field from the Fairway Morning design system.
@@ -175,8 +176,7 @@ private fun supportingText(error: String?, hint: String?): (@Composable () -> Un
     return hint?.let { { Text(it) } }
 }
 
-@Preview(name = "Light", showBackground = true)
-@Preview(name = "Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@ComponentPreviews
 @Composable
 private fun TtcTextFieldPreview() {
     MyApplicationTheme {

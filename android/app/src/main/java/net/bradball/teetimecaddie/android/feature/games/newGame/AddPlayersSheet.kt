@@ -1,6 +1,5 @@
 package net.bradball.teetimecaddie.android.feature.games.newGame
 
-import android.content.res.Configuration
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -54,6 +53,7 @@ import net.bradball.teetimecaddie.android.ui.common.forms.TtcTextField
 import net.bradball.teetimecaddie.android.ui.common.forms.TtcTextFieldDefaults
 import net.bradball.teetimecaddie.android.ui.common.forms.filters.PhoneVisualTransformation
 import net.bradball.teetimecaddie.android.ui.common.icons.TtcIcons
+import net.bradball.teetimecaddie.android.ui.common.preview.ComponentPreviews
 import net.bradball.teetimecaddie.android.ui.common.sheets.TtcBottomSheet
 import net.bradball.teetimecaddie.android.ui.common.text.stringResource
 import net.bradball.teetimecaddie.core.models.NewInvitee
@@ -370,8 +370,7 @@ private object AddPlayersSheetDefaults {
 // `ModalBottomSheet` draws in its own window, which previews never rasterize (see `TtcBottomSheet`),
 // so these preview the body on its own.
 
-@Preview(name = "Light", showBackground = true)
-@Preview(name = "Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@ComponentPreviews
 @Composable
 private fun AddPlayersSheetBodyPreview() {
     MyApplicationTheme {
