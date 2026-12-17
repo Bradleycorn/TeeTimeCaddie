@@ -5,8 +5,8 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
-import net.bradball.teetimecaddie.android.analytics.FirebaseInitializer
 import net.bradball.teetimecaddie.android.initializers.AppInitializer
+import net.bradball.teetimecaddie.android.initializers.SessionRefreshInitializer
 
 /**
  * Dagger module that registers all [AppInitializer] implementations into the initialization system.
@@ -42,8 +42,8 @@ import net.bradball.teetimecaddie.android.initializers.AppInitializer
  *
  * ## Disabling Initializers
  *
- * To temporarily disable an initializer, comment out its binding method (as shown with the
- * commented examples). This is useful for testing or gradual rollout of new initialization logic.
+ * To temporarily disable an initializer, comment out its binding method. This is useful for
+ * testing or gradual rollout of new initialization logic.
  *
  * @see AppInitializer The interface implemented by all initializers
  * @see AppInitializers The orchestrator that consumes the initializer set
@@ -53,29 +53,5 @@ import net.bradball.teetimecaddie.android.initializers.AppInitializer
 abstract class InitializersModule {
     @Binds
     @IntoSet
-    abstract fun provideFirebaseInitializer(bind: FirebaseInitializer): AppInitializer
-
-//    @Binds
-//    @IntoSet
-//    abstract fun provideAppsFlyerInitializer(bind: AppsFlyerInitializer): AppInitializer
-//
-//    @Binds
-//    @IntoSet
-//    abstract fun provideBrazeInitializer(bind: BrazeInitializer): AppInitializer
-//
-//    @Binds
-//    @IntoSet
-//    abstract fun provideTealiumInitializer(bind: TealiumInitializer): AppInitializer
-//
-//    @Binds
-//    @IntoSet
-//    abstract fun provideFeatureToggleInitializer(bind: FeatureTogglesInitializer): AppInitializer
-//
-//    @Binds
-//    @IntoSet
-//    abstract fun provideCoilInitializer(bind: CoilInitializer): AppInitializer
-//
-//    @Binds
-//    @IntoSet
-//    abstract fun provideRemoteConfigInitializer(bind: RemoteConfigInitializer): AppInitializer
+    abstract fun provideSessionRefreshInitializer(bind: SessionRefreshInitializer): AppInitializer
 }

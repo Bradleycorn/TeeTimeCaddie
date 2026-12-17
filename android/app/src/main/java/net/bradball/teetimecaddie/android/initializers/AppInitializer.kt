@@ -29,15 +29,14 @@ import kotlin.reflect.KClass
  * ## Implementation Example
  *
  * ```kotlin
- * class FirebaseInitializer @Inject constructor(
- *     private val firebaseApp: FirebaseApp
+ * class SessionRefreshInitializer @Inject constructor(
+ *     private val sessionManager: SessionManager
  * ) : AppInitializer {
- *     override val priority = InitializerPriority.APP_LAUNCH
- *     override val dependencies = emptyList<KClass<out AppInitializer>>()
+ *     override val priority = InitializerPriority.ON_START
+ *     override val dependencies: List<KClass<out AppInitializer>> = listOf()
  *
  *     override suspend fun init(application: Application) {
- *         Firebase.initialize(application)
- *         FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(true)
+ *         sessionManager.refreshSession()
  *     }
  * }
  * ```
@@ -48,7 +47,7 @@ import kotlin.reflect.KClass
  * ```kotlin
  * @Binds
  * @IntoSet
- * abstract fun provideFirebaseInitializer(bind: FirebaseInitializer): AppInitializer
+ * abstract fun provideSessionRefreshInitializer(bind: SessionRefreshInitializer): AppInitializer
  * ```
  *
  * ## Error Handling
@@ -79,8 +78,7 @@ interface AppInitializer {
      * Example:
      * ```kotlin
      * override val dependencies = listOf(
-     *     FirebaseInitializer::class,
-     *     RemoteConfigInitializer::class
+     *     SessionRefreshInitializer::class
      * )
      * ```
      *

@@ -111,7 +111,7 @@ class InitializationException(
  * abstract class InitializersModule {
  *     @Binds
  *     @IntoSet
- *     abstract fun provideFirebaseInitializer(bind: FirebaseInitializer): AppInitializer
+ *     abstract fun provideSessionRefreshInitializer(bind: SessionRefreshInitializer): AppInitializer
  * }
  * ```
  *
