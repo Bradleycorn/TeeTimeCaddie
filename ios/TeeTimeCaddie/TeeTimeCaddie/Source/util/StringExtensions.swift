@@ -17,12 +17,6 @@ extension String {
     var isValidEmail: Bool {
         StringExtensionsKt.isValidEmail(self)
     }
-
-    func insert(_ text: String, at index: Int) -> String {
-        var newString = self
-        newString.insert(contentsOf: text, at: newString.index(startIndex, offsetBy: index))
-        return newString
-    }
 }
 
 extension StringResource {

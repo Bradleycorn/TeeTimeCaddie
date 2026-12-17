@@ -7,10 +7,10 @@ import ThemeUI
 /// so unlike Android — where re-skinning the platform component would have been the wrong instinct —
 /// iOS genuinely needs this one built.
 ///
-/// Presented through the environment and applied **once at the root**, above the branch between the
-/// auth flow and the tabs. That placement is the whole point: the view that knows "you are signed
-/// in" is destroyed by the very change that signing in triggers, so a message owned by that view
-/// would go with it.
+/// One app-wide instance (`AppModule.toastPresenter`), rendered **once at the root**, above the
+/// branch between the auth flow and the tabs. That placement is the whole point: the view that
+/// knows "you are signed in" is destroyed by the very change that signing in triggers, so a message
+/// owned by that view would go with it.
 @MainActor
 @Observable
 final class TtcToastPresenter {
@@ -53,21 +53,8 @@ final class TtcToastPresenter {
     }
 }
 
-private struct TtcToastPresenterKey: EnvironmentKey {
-    /// A live instance, so a `*Content` preview that happens to sit under `.ttcToast()` — or one
-    /// that doesn't — needs no setup either way.
-    @MainActor static let defaultValue = TtcToastPresenter()
-}
-
-extension EnvironmentValues {
-    var ttcToastPresenter: TtcToastPresenter {
-        get { self[TtcToastPresenterKey.self] }
-        set { self[TtcToastPresenterKey.self] = newValue }
-    }
-}
-
 extension View {
-    /// Renders [presenter]'s messages over this view, and publishes it to descendants.
+    /// Renders [presenter]'s messages over this view.
     ///
     /// Apply once, at the root.
     func ttcToast(_ presenter: TtcToastPresenter) -> some View {
@@ -80,7 +67,6 @@ private struct TtcToastModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .environment(\.ttcToastPresenter, presenter)
             .overlay(alignment: .bottom) {
                 if let message = presenter.message {
                     TtcToastView(message: message)

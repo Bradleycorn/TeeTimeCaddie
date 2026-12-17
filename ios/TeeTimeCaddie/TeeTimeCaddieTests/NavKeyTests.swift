@@ -56,7 +56,7 @@ final class NavKeyTests: XCTestCase {
         let navigator = TabNavigator()
         navigator.navigateToNewGame()
 
-        navigator.navigateToProfileTab()
+        navigator.navigate(to: AppTabs.profile)
 
         XCTAssertEqual(navigator.currentTab, .profile)
     }

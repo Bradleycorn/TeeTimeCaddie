@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SwiftUI
 import TeeTimeCaddieKit
 
 class UnknownException: TeeTimeCaddieException {
@@ -57,70 +56,6 @@ extension Error {
             AppModule.shared.eventManager().logError(error: self, errorType: .interop, data: ["reason": "Error from Kotlin was not a TeeTimeCaddieException"])
             return UnknownException(error: self, title: defaultTitle,  displayMessage: defaultMessage, recoverySuggestion: defaultRecoveryMessage)
         }
-        print("ERROR MESSAGE - \(ex.displayMessage.desc().localized())")
         return ex
-    }
-    
-    func asTeeTimeCaddieError(
-        defaultTitle: StringResource = GR.strings().error_default_title,
-        defaultMessage: StringResource = GR.strings().error_default_message,
-        defaultRecoveryMessage: StringResource? = GR.strings().error_default_recovery
-    ) -> TeeTimeCaddieError {
-        let ex = self.asTeeTimeCaddieException(defaultTitle: defaultTitle, defaultMessage: defaultMessage, defaultRecoveryMessage: defaultRecoveryMessage)
-        return TeeTimeCaddieError(exception: ex)
-    }
-}
-
- 
-struct TeeTimeCaddieError: LocalizedError {
-    let exception: TeeTimeCaddieException
-
-    var errorDescription: String? {
-        exception.title.desc().localized()
-    }
-    
-    var failureReason: String? {
-        exception.displayMessage.desc().localized()
-    }
-    
-    var recoverySuggestion: String? {
-        exception.recoverySuggestion?.desc().localized()
-    }
-    
-    var logMessage: String {
-        guard let title = errorDescription, let message = failureReason else {
-            return "An Error Occured. No title or message provided."
-        }
-        return "\(title) - \(message)"
-    }
-}
-
-extension View {
-    func errorAlert<E: LocalizedError>(error: Binding<E?>, buttonTitle: String = "OK") -> some View {
-        
-        
-        
-        
-        return alert(
-            isPresented: .constant(error.wrappedValue != nil),
-            error: error.wrappedValue,
-            actions: { _ in
-                Button(buttonTitle) {
-                    error.wrappedValue = nil
-                }
-            },
-            message: { error in
-                Text(error.displayMessage)
-            })
-    }
-}
-
-extension LocalizedError {
-    var displayMessage: String {
-        var message = failureReason ?? GR.strings().error_default_message.desc().localized()
-        if let recovery = recoverySuggestion {
-            message.append("\n\n\(recovery)")
-        }
-        return message
     }
 }

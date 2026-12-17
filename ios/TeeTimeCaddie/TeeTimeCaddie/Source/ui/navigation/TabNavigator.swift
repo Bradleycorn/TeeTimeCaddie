@@ -61,12 +61,6 @@ import SwiftUI
 @MainActor
 @Observable
 final class TabNavigator: Navigator {
-    /// Static counter for tracking Navigator instances during debugging
-    static var instanceCount: Int = 0
-    
-    /// Unique identifier for this Navigator instance
-    var instanceId: Int
-
     /// All available tabs in the top level TabView, in bar order.
     ///
     /// Derived from the enum so adding a tab is one edit in ``AppTabs``, not two — a hand-kept list
@@ -94,26 +88,10 @@ final class TabNavigator: Navigator {
     /// Sets up the initial state with the first tab as the current tab and empty
     /// backstacks for all tabs.
     init() {
-        TabNavigator.instanceCount += 1
-        instanceId = TabNavigator.instanceCount
-        print("TabNavigator - Initializing (id: \(TabNavigator.instanceCount))")
-
         let stacks: Dictionary<AppTabs, [AnyTtcNavKey]> = Dictionary(uniqueKeysWithValues: tabs.map { ($0, []) })
         let startDestination = tabs.first!
         tabBackstacks = stacks
         currentTab = startDestination
-    }
-    
-    deinit {
-        print("TabNavigator - Deinitializing")
-    }
-    
-    /// Returns the unique instance identifier for debugging purposes.
-    ///
-    /// - Returns: The instance ID of this Navigator
-    func getInstanceId() -> Int {
-        print("TabNavigator - Using Instance: \(instanceId)")
-        return instanceId
     }
         
     /// Returns a binding to the navigation stack for the specified tab.
@@ -150,7 +128,6 @@ final class TabNavigator: Navigator {
     ///   - clearBackStack: Whether to clear the current backstack before navigation
     func navigate(to navKey: AnyTtcNavKey, clearBackStack: Bool) {
         let key = navKey.wrapped
-        print("TabNavigator - Navigating to \(key) using instance \(instanceId)")
  
         // If we're already at the requested destination, do nothing
         if let tabKey = key as? AppTabs, tabKey == currentTab && !clearBackStack { return }
@@ -158,7 +135,6 @@ final class TabNavigator: Navigator {
         
         // If the destination is a tab, switch to it
         if let tabKey = key as? AppTabs {
-            print("TabNavigator - Switching to tab \(key)")
             if tabKey != currentTab {
                 currentTab = tabKey
             }

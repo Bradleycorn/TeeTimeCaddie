@@ -26,9 +26,3 @@ enum ProfileDestinations: @MainActor TtcNavKey {
         }
     }
 }
-
-extension Navigator {
-    func navigateToProfileTab(clearBackStack: Bool = false) {
-        self.navigate(to: AppTabs.profile, clearBackStack: clearBackStack)
-    }
-}
