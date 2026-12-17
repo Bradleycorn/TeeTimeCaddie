@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.dp
 
 /**
  * Shared color, shape and spacing values for [TtcBottomSheet], derived from the bottom sheets in
- * the Tee Time Caddie design (the contacts explanation sheet and picker). Colors always resolve to
+ * the Tee Time Caddie design (the Response and Add players sheets). Colors always resolve to
  * semantic Material 3 roles.
  *
  * Mirrors the structure of `TtcCardDefaults`.
@@ -38,9 +38,15 @@ internal object TtcBottomSheetDefaults {
 
     /**
      * Padding around the header row: the design's `4/8/8/20`. The title starts 20dp in, and the
-     * trailing action or ✕ sits 8dp from the edge, where its own touch target supplies the rest.
+     * trailing action sits 8dp from the edge, where its own touch target supplies the rest.
      */
     val HeaderPadding = PaddingValues(start = 20.dp, top = 4.dp, end = 8.dp, bottom = 8.dp)
+
+    /**
+     * The header row's minimum height, inside [HeaderPadding]: the 48dp touch target of a
+     * [TtcBottomSheetCloseButton]. A sheet with no action, or a shorter one, keeps the same header.
+     */
+    val HeaderMinHeight = 48.dp
 
     /**
      * Padding around the sheet's content: the design's `4/8/24`. Content that runs edge to edge,

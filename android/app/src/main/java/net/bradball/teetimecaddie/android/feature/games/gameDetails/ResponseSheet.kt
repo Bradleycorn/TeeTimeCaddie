@@ -7,9 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -62,9 +60,8 @@ fun ResponseSheet(
     TtcBottomSheet(
         title = stringResource(uiState.title),
         onDismissRequest = { picked?.let(onRecordResponse) ?: onDismiss() },
-        // The design's response sheet has no ✕; it closes by dragging down, tapping outside, or
-        // picking an answer. The spacer keeps the header the height it has with one.
-        action = { Spacer(Modifier.height(ResponseSheetDefaults.HeaderActionHeight)) },
+        // No action: the design's response sheet has no ✕. It closes by dragging down, tapping
+        // outside, or picking an answer.
     ) { dismiss ->
         ResponseSheetBody(
             uiState = uiState,
@@ -145,7 +142,6 @@ private fun ResponseOption(
 }
 
 private object ResponseSheetDefaults {
-    val HeaderActionHeight = 48.dp
     val PromptPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 8.dp)
     val OptionMinHeight = 64.dp
     val OptionPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)

@@ -2,19 +2,14 @@ package net.bradball.teetimecaddie.android.ui.common.appBars
 
 import android.content.res.Configuration
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import net.bradball.teetimecaddie.android.theme.MyApplicationTheme
-import net.bradball.teetimecaddie.android.ui.common.icons.TtcIcons
-import net.bradball.teetimecaddie.core.models.GR
 
 /**
  * A start-aligned app bar, in the two configurations the auth flow needs.
@@ -48,12 +43,7 @@ fun TtcTopAppBar(
         },
         navigationIcon = {
             if (onBack != null) {
-                IconButton(onClick = onBack) {
-                    Icon(
-                        painter = TtcIcons.ARROW_BACK.painter,
-                        contentDescription = stringResource(GR.strings.back.resourceId),
-                    )
-                }
+                AppBarBackButton(onClick = onBack)
             }
         },
     )
