@@ -1,61 +1,34 @@
 //
-//  Navigator.swift
-//  Native-iOS
+//  TabNavigator.swift
+//  TeeTimeCaddie
 //
 //  Created by Bradley Ball on 8/29/25.
 //
 import SwiftUI
 
-/// The central navigation coordinator that manages all navigation state across the entire app.
+/// The ``Navigator`` for the signed-in app: one back stack per ``AppTabs``.
 ///
-/// `TabNavigator` implements a sophisticated navigation system with per-tab backstacks, automatic
-/// authentication enforcement, and feature toggle integration. It serves as the single source
-/// of truth for navigation state and provides type-safe navigation methods.
+/// `TabsNavView` owns it and renders each tab's stack through ``TabNavStack``. Switching tabs keeps
+/// where you were in each one.
 ///
-/// ## Key Features
-/// - **Per-tab navigation stacks**: Each tab maintains its own independent navigation history
-/// - **Authentication enforcement**: Automatically redirects to login for auth-required destinations
-/// - **Feature toggle integration**: Blocks navigation to disabled features
-/// - **Type-safe navigation**: Compile-time safety through protocol conformance
-/// - **Cross-tab navigation**: Seamless navigation between different feature areas
+/// ## Behavior
+/// - **Per-tab stacks**: each tab keeps its own history; ``backstack(for:)`` binds a named tab's.
+/// - **Tabs as destinations**: navigating to an ``AppTabs`` value switches to that tab rather than
+///   pushing anything.
+/// - **No duplicate pushes**: navigating to the destination already on top does nothing.
 ///
-/// ## Separation of Concerns
-/// This architecture maintains strict separation between navigation logic and UI components.
-/// Views should remain purely presentational and use callbacks to report user actions rather
-/// than performing navigation directly.
-///
-/// **Important:** The `Navigator` should **NOT** be passed down into screen views or added to
-/// the SwiftUI environment as an `@EnvironmentObject`. This would break the separation of
-/// concerns by giving views direct access to navigation capabilities they shouldn't need.
-/// Instead, views should receive navigation callbacks that encapsulate the specific actions
-/// they can trigger.
-///
-/// ```swift
-/// // ✅ Correct: Views receive navigation callbacks
-/// HomeScreen(
-///     onLoginClicked: { navigator.navigateToLogin() },
-///     onRaceClicked: { race in navigator.navigateToProgram(race: race) }
-/// )
-///
-/// // ❌ Incorrect: Don't pass Navigator to views
-/// HomeScreen(navigator: navigator)
-///
-/// // ❌ Incorrect: Don't use Navigator as environment object
-/// HomeScreen().environmentObject(navigator)
-/// ```
-///
-/// This approach ensures views remain testable, reusable, and focused solely on presentation
-/// while keeping navigation logic centralized and explicit.
+/// Screens never see the navigator; they take callbacks, wired up in each destination's
+/// `destinationView(_:eventManager:)`. See ``Navigator`` and ``TtcNavKey``.
 ///
 /// ## Usage
 /// ```swift
-/// // Navigate to a specific destination
-/// navigator.navigate(to: ProgramDestinations.program(race: 5))
+/// // Push onto the current tab's stack
+/// navigator.navigateToGameDetails(id: game.id)
 ///
-/// // Navigate with backstack clearing
-/// navigator.navigate(to: AppTabs.races, clearBackStack: true)
+/// // Switch tabs, returning that tab to its root
+/// navigator.navigate(to: AppTabs.profile, clearBackStack: true)
 ///
-/// // Pop navigation stack
+/// // Go back
 /// navigator.pop()
 /// ```
 @MainActor
@@ -116,9 +89,7 @@ final class TabNavigator: Navigator {
     ///  While this method can be called directly, prefer using the overload that accepts
     ///  `any TtcNavKey` for better type safety and convenience.
     ///
-    /// This is the core navigation method that handles all navigation logic including:
-    /// - Authentication enforcement (redirects to login if needed)
-    /// - Feature toggle validation (blocks disabled features)
+    /// This is the core navigation method:
     /// - Tab switching (when destination is a tab)
     /// - Backstack management (appending to current tab's stack)
     /// - Duplicate navigation prevention
@@ -173,14 +144,14 @@ final class TabNavigator: Navigator {
     ///
     /// ## Examples
     /// ```swift
-    /// // Pop back to Today's Races (keeping it in the stack)
-    /// navigator.popUpTo(to: ProgramDestinations.wagerProgram, inclusive: false)
+    /// // Pop back to New Game (keeping it in the stack)
+    /// navigator.popUpTo(to: GamesDestinations.newGame, inclusive: false)
     ///
-    /// // Pop back to and remove the login screen
-    /// navigator.popUpTo(to: AuthDestinations.login(), inclusive: true)
+    /// // Pop back to and remove New Game
+    /// navigator.popUpTo(to: GamesDestinations.newGame, inclusive: true)
     ///
     /// // Clear entire backstack (pop to tab root)
-    /// navigator.popUpTo(to: AppTabs.races, inclusive: false)
+    /// navigator.popUpTo(to: AppTabs.games, inclusive: false)
     /// ```
     func popUpTo(to navKey: AnyTtcNavKey, inclusive: Bool) {
         let key = navKey.wrapped
