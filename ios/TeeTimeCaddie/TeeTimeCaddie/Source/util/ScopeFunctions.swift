@@ -17,28 +17,6 @@ extension ScopeFunc {
         block(self)
         return self
     }
-
-    @inline(__always) func takeIf(predicate: (Self) -> Bool) -> Self? {
-        if (predicate(self)) {
-            return self
-        } else {
-            return nil
-        }
-    }
-
-    @inline(__always) func takeUnless(predicate: (Self) -> Bool) -> Self? {
-        if (!predicate(self)) {
-            return self
-        } else {
-            return nil
-        }
-    }
-
-    @inline(__always) func `repeat`(times: Int, action: (Int) -> ()) -> () {
-        for index in (0...times-1) {
-            action(index)
-        }
-    }
 }
 
 extension NSObject: ScopeFunc {}

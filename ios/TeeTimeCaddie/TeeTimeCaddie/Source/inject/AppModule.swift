@@ -1,7 +1,6 @@
 import Foundation
 import Factory
 import TeeTimeCaddieKit
-import Firebase
 
 final class AppModule: SharedContainer {
     static let shared = AppModule()
@@ -39,10 +38,4 @@ final class AppModule: SharedContainer {
         self { TtcToastPresenter() }
             .singleton
     }
-
-    var fireabseCrashlytics: Factory<Crashlytics> {
-        self { Crashlytics.crashlytics() }
-            .singleton
-    }
-    
 }

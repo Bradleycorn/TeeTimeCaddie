@@ -96,10 +96,6 @@ fileprivate struct AddGameButton: View {
 }
 
 extension Navigator {
-    func navigateToGamesTab(clearBackStack: Bool = false) {
-        self.navigate(to: AppTabs.games, clearBackStack: clearBackStack)
-    }
-
     func navigateToNewGame() {
         self.navigate(to: GamesDestinations.newGame)
     }
