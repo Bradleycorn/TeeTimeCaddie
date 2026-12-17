@@ -41,7 +41,7 @@ fun AppErrorScreen(failedState: InitializationState.Failed) {
 
 @Preview
 @Composable
-fun AppErrorScreenPreview() {
+private fun AppErrorScreenPreview() {
     MyApplicationTheme {
         AppErrorScreen(InitializationState.Failed(Exception("A startup error occurred.")))
     }

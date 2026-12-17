@@ -10,7 +10,6 @@ enum class TtcIcons(val resource: Int) {
     ADD_A_PHOTO(R.drawable.icon_add_a_photo),
     ARROW_BACK(R.drawable.icon_arrow_back),
     ARROW_DROP_DOWN(R.drawable.icon_arrow_drop_down),
-    ARROW_FORWARD(R.drawable.icon_arrow_forward),
     CALENDAR(R.drawable.icon_calendar),
     CALENDAR_CLOCK(R.drawable.icon_calendar_clock),
     CANCEL(R.drawable.icon_cancel),
@@ -41,7 +40,6 @@ enum class TtcIcons(val resource: Int) {
     TEE(R.drawable.icon_tee),
     TEE_CLOCK(R.drawable.icon_tee_clock),
     TEE_STRIKE(R.drawable.icon_strikethrough),
-    TRASH(R.drawable.icon_trash),
     VISIBILITY(R.drawable.icon_visibility),
     VISIBILITY_OFF(R.drawable.icon_visibility_off);
 

@@ -52,7 +52,7 @@ enum class LoadingIndicatorTypes {
  * @param color A Color to use for the dots. If not specified, the LocalContentColor will be used.
  */
 @Composable
-fun LoadingDots(type: LoadingIndicatorTypes = LoadingIndicatorTypes.Pulsing, dotSize: Dp = 12.dp, modifier: Modifier = Modifier, color: Color = Color.Unspecified) {
+private fun LoadingDots(type: LoadingIndicatorTypes = LoadingIndicatorTypes.Pulsing, dotSize: Dp = 12.dp, modifier: Modifier = Modifier, color: Color = Color.Unspecified) {
     val numberOfDots = 3
     val pulseDuration = 333
     val bouncingDotHeight = 10f
@@ -326,7 +326,7 @@ private fun BouncingDot(
 
 @Preview()
 @Composable
-fun PulsingPreview() {
+private fun PulsingPreview() {
     MyApplicationTheme {
         Surface {
             LoadingDots()
@@ -336,7 +336,7 @@ fun PulsingPreview() {
 
 @Preview
 @Composable
-fun FlashingPreview() {
+private fun FlashingPreview() {
 
     val transition = rememberInfiniteTransition()
 
@@ -349,7 +349,7 @@ fun FlashingPreview() {
 
 @Preview
 @Composable
-fun BouncingPreview() {
+private fun BouncingPreview() {
     MyApplicationTheme {
         Surface {
             LoadingDots(type = LoadingIndicatorTypes.Bouncing)
