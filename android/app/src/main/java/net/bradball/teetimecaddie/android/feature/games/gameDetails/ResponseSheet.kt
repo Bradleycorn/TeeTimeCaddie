@@ -60,8 +60,6 @@ fun ResponseSheet(
     TtcBottomSheet(
         title = stringResource(uiState.title),
         onDismissRequest = { picked?.let(onRecordResponse) ?: onDismiss() },
-        // No action: the design's response sheet has no ✕. It closes by dragging down, tapping
-        // outside, or picking an answer.
     ) { dismiss ->
         ResponseSheetBody(
             uiState = uiState,

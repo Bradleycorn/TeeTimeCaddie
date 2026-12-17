@@ -85,7 +85,6 @@ fun AddPlayersSheet(
         title = stringResource(GMR.strings.add_players_title.resourceId),
         onDismissRequest = { if (adding) onAddChosen() else onDismiss() },
         contentPadding = PaddingValues(0.dp),
-        // No action: the sheet has no ✕ (design criterion 11).
     ) { dismiss ->
         AddPlayersSheetBody(
             uiState = uiState,
