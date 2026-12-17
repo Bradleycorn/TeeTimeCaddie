@@ -5,7 +5,6 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshots.SnapshotStateList
-import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.SavedState
 import androidx.savedstate.serialization.decodeFromSavedState
@@ -53,17 +52,17 @@ fun rememberBasicNavigator(vararg startDestinations: TtcNavKey): BasicNavigator 
  * @see Navigator
  */
 class BasicNavigator private constructor(
-    override val backStack: SnapshotStateList<NavKey>
+    override val backStack: SnapshotStateList<TtcNavKey>
 ) : Navigator {
 
     constructor(vararg startDestinations: TtcNavKey) :
-        this(mutableStateListOf<NavKey>(*startDestinations))
+        this(mutableStateListOf(*startDestinations))
 
     init {
         require(backStack.isNotEmpty()) { "A BasicNavigator needs at least one start destination." }
     }
 
-    override val currentDestination: NavKey?
+    override val currentDestination: TtcNavKey?
         get() = backStack.lastOrNull()
 
     override fun navigate(destination: TtcNavKey, clearBackStack: Boolean) {
@@ -98,9 +97,9 @@ class BasicNavigator private constructor(
          * of its tabs.
          */
         val saver = Saver<BasicNavigator, SavedState>(
-            save = { value -> encodeToSavedState(NavBackStackSerializer<NavKey>(), value.backStack) },
+            save = { value -> encodeToSavedState(NavBackStackSerializer<TtcNavKey>(), value.backStack) },
             restore = { saveable ->
-                BasicNavigator(decodeFromSavedState(NavBackStackSerializer<NavKey>(), saveable))
+                BasicNavigator(decodeFromSavedState(NavBackStackSerializer<TtcNavKey>(), saveable))
             }
         )
     }

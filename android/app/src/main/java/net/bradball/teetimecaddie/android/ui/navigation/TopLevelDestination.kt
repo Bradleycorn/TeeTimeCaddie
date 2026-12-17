@@ -39,9 +39,10 @@ import net.bradball.teetimecaddie.features.games.GMR
  * 1. Add a new enum value with its icon, label, and starting destination:
  * ```kotlin
  * PROFILE(
- *     icon = Icons.PERSON,
- *     iconTextId = R.string.profile_title,
- *     destination = ProfileDestination
+ *     icon = TtcIcons.PERSON_FILL,
+ *     iconTextId = PR.strings.profile_title.resourceId,
+ *     destination = ProfileDestination,
+ *     analyticsTab = AnalyticsEvent.TabBarClick.Tab.PROFILE,
  * )
  * ```
  *
@@ -53,11 +54,9 @@ import net.bradball.teetimecaddie.features.games.GMR
  *
  * 3. Add navigation entry definitions in your feature module:
  * ```kotlin
- * fun EntryProviderScope<NavKey>.profileEntries(navigator: Navigator) {
+ * fun EntryProviderScope<NavKey>.profileEntries() {
  *     entry<ProfileDestination> {
- *         ProfileScreen(
- *             onSettingsClick = { navigator.navigateToSettings() }
- *         )
+ *         ProfileScreen()
  *     }
  * }
  * ```
@@ -69,7 +68,7 @@ import net.bradball.teetimecaddie.features.games.GMR
  *     onBack = { navigator.goBack() },
  *     entryProvider = entryProvider {
  *         gamesEntries(navigator)
- *         profileEntries(navigator) // Add new entries
+ *         profileEntries() // Add new entries
  *     }
  * )
  * ```

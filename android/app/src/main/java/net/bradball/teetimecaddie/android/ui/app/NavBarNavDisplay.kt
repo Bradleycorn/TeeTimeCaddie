@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
@@ -33,7 +34,7 @@ import net.bradball.teetimecaddie.core.analytics.AnalyticsEvent
  * ```kotlin
  * entryProvider = entryProvider {
  *     gamesEntries(navigator)
- *     profileEntries(navigator)
+ *     profileEntries()
  * }
  * ```
  *
@@ -68,9 +69,9 @@ fun NavBarNavDisplay(modifier: Modifier = Modifier) {
             backStack = navigator.backStack,
             modifier = Modifier.weight(1F),
             onBack = { navigator.goBack() },
-            entryProvider = entryProvider {
+            entryProvider = entryProvider<NavKey> {
                 gamesEntries(navigator)
-                profileEntries(navigator)
+                profileEntries()
             },
             entryDecorators = listOf(
                 rememberSaveableStateHolderNavEntryDecorator(),
