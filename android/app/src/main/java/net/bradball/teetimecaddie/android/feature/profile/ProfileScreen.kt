@@ -42,8 +42,8 @@ import net.bradball.teetimecaddie.features.players.PR
 /**
  * The Profile tab: who you are, and the way out.
  *
- * Read-only by design. There is deliberately **no settings list and no version line** — editing a
- * profile is its own story, and the design gives this screen nothing else to do.
+ * Read-only by design. There is deliberately **no settings list, no version line and no profile
+ * editing** — the design gives this screen nothing else to do.
  */
 @Composable
 fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {

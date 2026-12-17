@@ -11,14 +11,16 @@ import net.bradball.teetimecaddie.android.analytics.LocalEventManager
 import net.bradball.teetimecaddie.core.analytics.AnalyticsScreen
 
 /**
- * Wrapper for rendering a "Screen" of content.
- * This composable handles common "screen level" things,
- * including using the [LocalEventManager] to log a "screen view"
- * for the composed content.
+ * Wrapper for a screen of content. It handles screen-level work, including logging a screen view
+ * through the [LocalEventManager], and draws [content] on a [Surface].
  *
- * @param name The name of the screen. Used to log the screen view.
- * @param extras a Map of additional key/vale pairs to log with the screen view.
- * @param content a composable function that makes up the content of this screen.
+ * @param screen The screen to log. It is logged once when this composes, and again only when the
+ *   value changes, not on every recomposition.
+ * @param modifier Modifier for the surface.
+ * @param color The surface's background color. Defaults to the theme's `surface`.
+ * @param contentColor The preferred color for content on the surface. Defaults to the one that goes
+ *   with [color].
+ * @param content The screen's content.
  */
 @Composable
 fun Screen(
