@@ -8,7 +8,6 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
-import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.SavedState
 import androidx.savedstate.serialization.decodeFromSavedState
@@ -106,10 +105,10 @@ class NavBarNavigator(startDestination: TopLevelDestination) : Navigator {
     /**
      * Current back stack for the selected top-level destination.
      */
-    override val backStack: SnapshotStateList<NavKey> = mutableStateListOf<NavKey>()
+    override val backStack: SnapshotStateList<TtcNavKey> = mutableStateListOf<TtcNavKey>()
         .apply { addAll(stackFor(startDestination)) }
 
-    override val currentDestination: NavKey?
+    override val currentDestination: TtcNavKey?
         get() = backStack.lastOrNull()
 
     /**
@@ -137,22 +136,11 @@ class NavBarNavigator(startDestination: TopLevelDestination) : Navigator {
      *
      * @param destination The navigation key to add to the stack.
      * @param clearBackStack If true, clears the current top-level stack before navigating.
-     * @return true if navigation was successful, false if blocked by policy
      */
     override fun navigate(destination: TtcNavKey, clearBackStack: Boolean) {
         // No need to do anything if we're already at the requested destination.
         if (selectedTopLevelDestination == destination && !clearBackStack) return
         if (backStack.lastOrNull() == destination) return
-
-        val finalDestination = when (destination) {
-            is TopLevelDestination -> destination.destination
-            else -> destination
-        }
-
-//        if (finalDestination.featureToggle?.isEnabled == false) {
-//            return
-//        }
-
 
         if (destination is TopLevelDestination) {
             val newStack = stackFor(destination)
@@ -211,7 +199,7 @@ class NavBarNavigator(startDestination: TopLevelDestination) : Navigator {
          * During deserialization, it reconstructs the navigator with the saved state.
          */
         @OptIn(InternalSerializationApi::class)
-        class NavBarNavigatorSerializer : KSerializer<NavBarNavigator> {
+        private class NavBarNavigatorSerializer : KSerializer<NavBarNavigator> {
             private val topLevelDestinationSerializer = serializer<TopLevelDestination>()
             private val mapNavigatorSerializer = MapSerializer(topLevelDestinationSerializer, NavBackStackSerializer<TtcNavKey>())
 
@@ -245,7 +233,6 @@ class NavBarNavigator(startDestination: TopLevelDestination) : Navigator {
                     requireNotNull(topLevelStacks) { "topLevelStacks is required" }
 
                     // Create a new Navigator with the selected destination
-                    // NavigationPolicy will be set by the ViewModel after restoration
                     val navigator = NavBarNavigator(selectedTopLevelDestination)
                     navigator.topLevelStacks = topLevelStacks.toMutableMap()
                     navigator.updateBackStack()
@@ -254,8 +241,5 @@ class NavBarNavigator(startDestination: TopLevelDestination) : Navigator {
                 }
             }
         }
-
-
-
     }
 }

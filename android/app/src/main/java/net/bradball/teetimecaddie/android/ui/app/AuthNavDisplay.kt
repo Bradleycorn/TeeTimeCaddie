@@ -7,6 +7,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
@@ -62,7 +63,7 @@ fun AuthNavDisplay(sessionState: SessionState, modifier: Modifier = Modifier) {
         backStack = navigator.backStack,
         modifier = modifier,
         onBack = { navigator.goBack() },
-        entryProvider = entryProvider {
+        entryProvider = entryProvider<NavKey> {
             authEntries(
                 onCreateAccount = navigator::navigateToCreateAccount,
                 onBack = navigator::goBack,

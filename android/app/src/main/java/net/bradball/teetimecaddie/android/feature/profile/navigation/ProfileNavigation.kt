@@ -23,11 +23,8 @@ data object ProfileDestination : TtcNavKey
  * `TeeTimeCaddieApp` branches on the resulting `SessionState` — so the tab tree is replaced by the
  * auth tree without anyone navigating. Routing sign-out through the [Navigator] instead would leave
  * a signed-out player's Games stack sitting in memory behind the credentials screen.
- *
- * @param navigator The Navigator used to build callbacks. Never passed to a screen composable.
  */
-@Suppress("UNUSED_PARAMETER")
-fun EntryProviderScope<NavKey>.profileEntries(navigator: Navigator) {
+fun EntryProviderScope<NavKey>.profileEntries() {
     entry<ProfileDestination> {
         ProfileScreen()
     }
