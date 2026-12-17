@@ -87,10 +87,10 @@ private fun GameDetailsContent(
     uiState: GameDetailsUiState,
     onBack: () -> Unit,
     onAnswer: (Boolean) -> Unit,
+    onInviteeClick: (String) -> Unit,
+    onRecordResponse: (Boolean) -> Unit,
+    onResponseSheetDismiss: () -> Unit,
     modifier: Modifier = Modifier,
-    onInviteeClick: (String) -> Unit = {},
-    onRecordResponse: (Boolean) -> Unit = {},
-    onResponseSheetDismiss: () -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier,
@@ -137,9 +137,9 @@ private fun GameDetailsContent(
 }
 
 /**
- * The game itself, in the organizer's view or an invitee's. Editing, adding tee times, inviting,
- * managing, menus on confirmed and declined rows, and the activity log are all later work, and are
- * left out rather than shown inert.
+ * The game itself, in the organizer's view or an invitee's. The screen has no editing, adding tee
+ * times, inviting, managing, menus on confirmed and declined rows, or activity log; they are left out
+ * rather than shown inert.
  */
 @Composable
 private fun GameDetailsBody(
@@ -461,6 +461,9 @@ private fun GameDetailsOrganizerPreview() {
             uiState = GameDetailsUiState.Content(previewGameUiState),
             onBack = {},
             onAnswer = {},
+            onInviteeClick = {},
+            onRecordResponse = {},
+            onResponseSheetDismiss = {},
         )
     }
 }
@@ -473,6 +476,9 @@ private fun GameDetailsWithInviteesPreview() {
             uiState = GameDetailsUiState.Content(previewGameWithInviteesUiState),
             onBack = {},
             onAnswer = {},
+            onInviteeClick = {},
+            onRecordResponse = {},
+            onResponseSheetDismiss = {},
         )
     }
 }
@@ -487,6 +493,9 @@ private fun GameDetailsSingleSlotPreview() {
                 .toDetailsUiState(viewer = previewPlayer),
             onBack = {},
             onAnswer = {},
+            onInviteeClick = {},
+            onRecordResponse = {},
+            onResponseSheetDismiss = {},
         )
     }
 }
@@ -499,6 +508,9 @@ private fun GameDetailsInviteePreview() {
             uiState = GameDetailsUiState.Content(previewInvitedGameUiState),
             onBack = {},
             onAnswer = {},
+            onInviteeClick = {},
+            onRecordResponse = {},
+            onResponseSheetDismiss = {},
         )
     }
 }
@@ -511,6 +523,9 @@ private fun GameDetailsAcceptedPreview() {
             uiState = GameDetailsUiState.Content(previewAcceptedGameUiState),
             onBack = {},
             onAnswer = {},
+            onInviteeClick = {},
+            onRecordResponse = {},
+            onResponseSheetDismiss = {},
         )
     }
 }

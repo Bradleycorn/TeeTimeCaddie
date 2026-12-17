@@ -28,8 +28,8 @@ import net.bradball.teetimecaddie.session.SessionState
  *
  * This is the signed-out half of [TeeTimeCaddieApp]. Auth gets its own navigator rather than a tab
  * in [NavBarNavDisplay]'s: it is the alternative to the app, not a section of it, and keeping its
- * stack separate is what stops signing out from leaving a credentials screen stacked on top of a
- * stale tee-times history.
+ * stack separate is what stops signing out from leaving a credentials screen stacked on top of the
+ * signed-out player's Games history.
  *
  * Each entry keeps its own `ViewModelStore`, courtesy of the decorator, so popping back from the
  * profile step to the credentials screen **restores the typed email for free** — `LoginViewModel`

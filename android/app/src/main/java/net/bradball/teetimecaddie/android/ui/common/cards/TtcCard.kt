@@ -96,8 +96,8 @@ fun TtcCard(
 }
 
 // ─── Preview-only stand-ins ──────────────────────────────────────────────────
-// The real CardHeader / ListRow / TtcDivider components come in a later pass; these exist only so
-// the sectioned preview below can prove the container composes correctly.
+// The app has no CardHeader / ListRow / TtcDivider components; these stand-ins exist only so the
+// sectioned preview below can prove the container composes correctly.
 
 @Composable
 private fun PreviewCardHeader(title: String) {
