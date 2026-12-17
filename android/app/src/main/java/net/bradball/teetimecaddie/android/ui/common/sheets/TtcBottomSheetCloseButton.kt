@@ -1,6 +1,5 @@
 package net.bradball.teetimecaddie.android.ui.common.sheets
 
-import android.content.res.Configuration
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -8,9 +7,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import net.bradball.teetimecaddie.android.theme.MyApplicationTheme
 import net.bradball.teetimecaddie.android.ui.common.icons.TtcIcons
+import net.bradball.teetimecaddie.android.ui.common.preview.ComponentPreviews
 import net.bradball.teetimecaddie.core.models.GR
 
 /**
@@ -40,8 +39,7 @@ fun TtcBottomSheetCloseButton(onClick: () -> Unit, modifier: Modifier = Modifier
     }
 }
 
-@Preview(name = "Light", showBackground = true)
-@Preview(name = "Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@ComponentPreviews
 @Composable
 private fun TtcBottomSheetCloseButtonPreview() {
     MyApplicationTheme {

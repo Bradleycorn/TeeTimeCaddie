@@ -1,6 +1,5 @@
 package net.bradball.teetimecaddie.android.feature.games.gameDetails
 
-import android.content.res.Configuration
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,6 +30,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import net.bradball.teetimecaddie.android.theme.MyApplicationTheme
 import net.bradball.teetimecaddie.android.ui.common.icons.TtcIcons
+import net.bradball.teetimecaddie.android.ui.common.preview.ComponentPreviews
 import net.bradball.teetimecaddie.android.ui.common.sheets.TtcBottomSheet
 import net.bradball.teetimecaddie.android.ui.common.text.stringResource
 import net.bradball.teetimecaddie.core.models.GR
@@ -169,8 +169,7 @@ private fun ResponseSheetPreview(uiState: ResponseSheetUiState) {
     }
 }
 
-@Preview(name = "Light", showBackground = true)
-@Preview(name = "Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@ComponentPreviews
 @Composable
 private fun ResponseSheetOpenPreview() {
     ResponseSheetPreview(previewResponseSheetUiState)

@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import net.bradball.teetimecaddie.android.theme.TtcColorRole
 import net.bradball.teetimecaddie.android.theme.MyApplicationTheme
 import net.bradball.teetimecaddie.android.ui.common.icons.TtcIcons
+import net.bradball.teetimecaddie.android.ui.common.preview.ComponentPreviews
 
 /**
  * A card from the Fairway Morning design system — the base filled container.
@@ -147,8 +148,7 @@ private fun PreviewListRow(primary: String, secondary: String? = null) {
     }
 }
 
-@Preview(name = "Light", showBackground = true)
-@Preview(name = "Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@ComponentPreviews
 @Composable
 private fun TtcCardPreview() {
     MyApplicationTheme {

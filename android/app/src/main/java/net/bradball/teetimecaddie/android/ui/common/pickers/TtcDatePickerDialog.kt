@@ -34,6 +34,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import net.bradball.teetimecaddie.android.theme.MyApplicationTheme
+import net.bradball.teetimecaddie.android.ui.common.preview.ComponentPreviews
 import net.bradball.teetimecaddie.core.extensions.toEpochMilliseconds
 import net.bradball.teetimecaddie.core.extensions.toLocalDate
 import net.bradball.teetimecaddie.core.models.GR
@@ -198,8 +199,7 @@ private fun DatePickerDialogPreviewScaffold(state: DatePickerState, colors: Date
     }
 }
 
-@Preview(name = "Light", showBackground = true)
-@Preview(name = "Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@ComponentPreviews
 @Composable
 private fun TtcDatePickerDialogPreview() {
     val minDate = TtcDatePickerDefaults.MinDate

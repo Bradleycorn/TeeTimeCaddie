@@ -1,6 +1,5 @@
 package net.bradball.teetimecaddie.android.feature.games.gamesList
 
-import android.content.res.Configuration
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,7 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import net.bradball.teetimecaddie.android.theme.MyApplicationTheme
 import net.bradball.teetimecaddie.android.theme.toColorRole
@@ -35,6 +33,7 @@ import net.bradball.teetimecaddie.android.ui.common.cards.TtcCardDefaults
 import net.bradball.teetimecaddie.android.ui.common.chips.TtcChip
 import net.bradball.teetimecaddie.android.ui.common.chips.TtcChipSize
 import net.bradball.teetimecaddie.android.ui.common.icons.TtcIcons
+import net.bradball.teetimecaddie.android.ui.common.preview.ComponentPreviews
 import net.bradball.teetimecaddie.android.ui.common.text.stringResource
 import net.bradball.teetimecaddie.core.models.GR
 import net.bradball.teetimecaddie.features.games.GMR
@@ -188,8 +187,7 @@ private object InviteCardDefaults {
     val ActionSpacing = 8.dp
 }
 
-@Preview(name = "Light", showBackground = true)
-@Preview(name = "Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@ComponentPreviews
 @Composable
 private fun InviteCardPreview() {
     MyApplicationTheme {
