@@ -1,6 +1,6 @@
 //
 //  TabNavStack.swift
-//  Native-iOS
+//  TeeTimeCaddie
 //
 //  Created by Bradley Ball on 9/14/25.
 //
@@ -19,7 +19,7 @@ import TeeTimeCaddieKit
 ///
 /// ## Destination Routing
 /// The view handles navigation destination routing through `navigationDestination(for:)`,
-/// which maps `AnyCdiNavKey` instances to their corresponding views. This is where
+/// which maps `AnyTtcNavKey` instances to their corresponding views. This is where
 /// new destination types must be added when creating new features.
 ///
 /// ## Tab Bar Visibility

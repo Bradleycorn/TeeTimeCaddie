@@ -6,8 +6,6 @@
 //
 
 import SwiftUI
-import FirebaseCore
-import FirebaseAuth
 import TeeTimeCaddieKit
 
 /// The main entry point for the TeeTimeCaddie iOS application.
@@ -24,8 +22,9 @@ import TeeTimeCaddieKit
 /// when those state objects depend on services (like Firebase) that are configured in the
 /// AppDelegate.
 ///
-/// To avoid this issue, all application state (including ``TeeTimeCaddieAppState`` and
-/// ``Navigator``) is intentionally created inside ``TeeTimeCaddieView`` rather than here.
+/// To avoid this issue, application state (``TeeTimeCaddieAppState``) is intentionally created
+/// inside ``TeeTimeCaddieView`` rather than here, and each navigator inside the view that renders
+/// it (``TabsNavView``, ``AuthNavView``).
 /// Since SwiftUI evaluates the `body` property lazily (after the AppDelegate has run),
 /// state objects created within `body` or its child views are guaranteed to be initialized
 /// after Firebase is configured.
@@ -60,9 +59,8 @@ struct TeeTimeCaddieApp: App {
 
 /// The root view of the TeeTimeCaddie application.
 ///
-/// `TeeTimeCaddieView` owns and manages the core application state, including:
-/// - ``TeeTimeCaddieAppState``: Tracks authentication state and determines which UI to show
-/// - ``Navigator``: Manages navigation stacks for each tab
+/// `TeeTimeCaddieView` owns ``TeeTimeCaddieAppState``, which tracks the session and so decides
+/// which UI to show. It owns no navigator: ``TabsNavView`` and ``AuthNavView`` each own theirs.
 ///
 /// ## Why State Lives Here (Not in TeeTimeCaddieApp)
 ///

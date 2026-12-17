@@ -1,6 +1,6 @@
 //
-//  CdiNavKey.swift
-//  Native-iOS
+//  TtcNavKey.swift
+//  TeeTimeCaddie
 //
 //  Created by Bradley Ball on 8/29/25.
 //
@@ -9,14 +9,11 @@ import TeeTimeCaddieKit
 
 /// A protocol that defines the requirements for all navigation destinations in the app.
 ///
-/// `TtcNavKey` provides a unified interface for navigation destinations, enabling compile-time
-/// safety, authentication enforcement, and feature toggle integration. All destinations in the
-/// navigation system must conform to this protocol.
+/// `TtcNavKey` provides a unified, type-safe interface for navigation destinations. All
+/// destinations in the navigation system must conform to this protocol.
 ///
 /// ## Core Requirements
 /// - **View Building**: Each destination must know how to build its associated view
-/// - **Authentication**: Destinations can declare if they require user authentication
-/// - **Feature Toggles**: Destinations can be controlled by feature toggles for A/B testing
 /// - **Identity**: A destination is its own identity. Two destinations are equal when they are the
 ///   same type with the same values
 ///
@@ -38,12 +35,10 @@ import TeeTimeCaddieKit
 /// }
 ///
 /// // Feature-based destinations with parameters
-/// enum ProfileDestinations: TtcNavKey {
-///     case profile
-///     case editProfile
-///     case changePassword(userId: String)
-///
-///     var authRequired: Bool { true }
+/// enum GamesDestinations: TtcNavKey {
+///     case gamesList
+///     case newGame
+///     case gameDetails(id: String)
 ///
 ///     func destinationView(_ navigator: any Navigator, eventManager: EventManager) -> some View {
 ///         // Return appropriate view based on case
@@ -51,16 +46,7 @@ import TeeTimeCaddieKit
 /// }
 /// ```
 protocol TtcNavKey: Hashable {
-    
-    /// The feature toggle that controls access to this destination.
-    ///
-    /// When set, the navigation system checks if the feature is enabled before
-    /// allowing navigation. If the feature is disabled, navigation attempts are
-    /// silently blocked.
-    ///
-    /// **Default**: `nil` - Most destinations are not controlled by feature toggles
-    //var featureToggle: FeatureToggles? { get }
-    
+
     /// The type of view that this destination produces.
     ///
     /// This associated type enables compile-time type safety while allowing
@@ -97,18 +83,6 @@ protocol TtcNavKey: Hashable {
     func destinationView(_ navigator: any Navigator, eventManager: EventManager) -> Screen
 }
 
-/// Default implementations for optional CdiNavKey properties.
-///
-/// These extensions provide sensible defaults for most navigation destinations,
-/// allowing conforming types to only override the properties they need to customize.
-extension TtcNavKey {
-    /// Default implementation: destinations are not controlled by feature toggles.
-    ///
-    /// Override this property to return a specific `FeatureToggles` value for
-    /// destinations that should be controlled by feature flags.
-    //var featureToggle: FeatureToggles? { nil }
-}
-
 /// Type-erased wrapper for TtcNavKey that enables storage in heterogeneous collections.
 ///
 /// Swift's type system prevents storing different types conforming to the same protocol
@@ -127,7 +101,7 @@ extension TtcNavKey {
 /// ```swift
 /// // Both calls are equivalent - the first automatically wraps the destination
 /// navigator.navigate(to: ProfileDestinations.profile)
-/// navigator.navigate(to: AnyCdiNavKey(ProfileDestinations.profile))
+/// navigator.navigate(to: AnyTtcNavKey(ProfileDestinations.profile))
 /// ```
 ///
 /// ## Hash and Equality
