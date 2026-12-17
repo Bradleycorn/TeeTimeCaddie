@@ -37,7 +37,7 @@ fun Modifier.blur(enabled: Boolean, radius: Dp = 5.dp, edgeTreatment: BlurredEdg
 
 @Preview(showBackground = true)
 @Composable
-fun PreviewBlurModifier() {
+private fun PreviewBlurModifier() {
     MyApplicationTheme {
         Button({}, modifier = Modifier.blur(true)) {
             Text("Click Me")

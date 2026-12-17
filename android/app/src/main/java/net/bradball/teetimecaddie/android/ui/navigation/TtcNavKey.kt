@@ -77,6 +77,4 @@ import androidx.navigation3.runtime.NavKey
  * @see TopLevelDestination
  * @see NavDisplay
  */
-interface TtcNavKey: NavKey {
-//    val featureToggle: FeatureToggles? get() = null
-}
+interface TtcNavKey : NavKey

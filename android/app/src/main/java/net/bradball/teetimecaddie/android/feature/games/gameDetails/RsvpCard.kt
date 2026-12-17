@@ -1,6 +1,5 @@
 package net.bradball.teetimecaddie.android.feature.games.gameDetails
 
-import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -16,7 +15,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import net.bradball.teetimecaddie.android.theme.MyApplicationTheme
 import net.bradball.teetimecaddie.android.ui.common.buttons.TtcButton
@@ -24,6 +22,7 @@ import net.bradball.teetimecaddie.android.ui.common.buttons.TtcOutlinedButton
 import net.bradball.teetimecaddie.android.ui.common.cards.TtcAccentCard
 import net.bradball.teetimecaddie.android.ui.common.cards.TtcCard
 import net.bradball.teetimecaddie.android.ui.common.icons.TtcIcons
+import net.bradball.teetimecaddie.android.ui.common.preview.ComponentPreviews
 import net.bradball.teetimecaddie.android.ui.common.text.stringResource
 import net.bradball.teetimecaddie.core.models.GR
 import net.bradball.teetimecaddie.core.models.LocalizedText
@@ -141,8 +140,7 @@ private object RsvpCardDefaults {
     val AnsweredIconSize = 24.dp
 }
 
-@Preview(name = "Light", showBackground = true)
-@Preview(name = "Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@ComponentPreviews
 @Composable
 private fun RsvpCardPreview() {
     MyApplicationTheme {

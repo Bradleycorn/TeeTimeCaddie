@@ -1,8 +1,6 @@
-package net.bradball.teetimecaddie.android.analytics
+package net.bradball.teetimecaddie.android.initializers
 
 import android.app.Application
-import net.bradball.teetimecaddie.android.initializers.AppInitializer
-import net.bradball.teetimecaddie.android.initializers.InitializerPriority
 import net.bradball.teetimecaddie.session.SessionManager
 import javax.inject.Inject
 import kotlin.reflect.KClass
@@ -15,7 +13,7 @@ import kotlin.reflect.KClass
  * at once and does its work in the SDK's own scope, once the session has loaded, so this
  * initializer never holds up the splash screen.
  */
-class FirebaseInitializer @Inject constructor(private val sessionManager: SessionManager) : AppInitializer {
+class SessionRefreshInitializer @Inject constructor(private val sessionManager: SessionManager) : AppInitializer {
     override val priority = InitializerPriority.ON_START
     override val dependencies: List<KClass<out AppInitializer>> = listOf()
 

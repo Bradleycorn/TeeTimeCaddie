@@ -19,7 +19,7 @@ fun ContentLoadingIndicator() {
 
 @Preview
 @Composable
-fun IndicatorPreview() {
+private fun IndicatorPreview() {
     MyApplicationTheme {
         Surface {
             ContentLoadingIndicator()

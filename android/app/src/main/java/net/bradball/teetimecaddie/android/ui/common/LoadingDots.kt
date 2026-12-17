@@ -326,7 +326,7 @@ private fun BouncingDot(
 
 @Preview()
 @Composable
-fun PulsingPreview() {
+private fun PulsingPreview() {
     MyApplicationTheme {
         Surface {
             LoadingDots()
@@ -336,7 +336,7 @@ fun PulsingPreview() {
 
 @Preview
 @Composable
-fun FlashingPreview() {
+private fun FlashingPreview() {
 
     val transition = rememberInfiniteTransition()
 
@@ -349,7 +349,7 @@ fun FlashingPreview() {
 
 @Preview
 @Composable
-fun BouncingPreview() {
+private fun BouncingPreview() {
     MyApplicationTheme {
         Surface {
             LoadingDots(type = LoadingIndicatorTypes.Bouncing)

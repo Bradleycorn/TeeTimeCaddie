@@ -1,6 +1,5 @@
 package net.bradball.teetimecaddie.android.feature.auth.common
 
-import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,11 +13,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import net.bradball.teetimecaddie.android.theme.MyApplicationTheme
 import net.bradball.teetimecaddie.android.ui.common.buttons.TtcOutlinedButton
 import net.bradball.teetimecaddie.android.ui.common.cards.TtcCard
+import net.bradball.teetimecaddie.android.ui.common.preview.ComponentPreviews
 
 /**
  * Renders an [AuthMessage] as an inline block on an auth screen.
@@ -91,8 +90,7 @@ private object AuthMessageBlockDefaults {
     val ActionSpacing = 12.dp
 }
 
-@Preview(name = "Light", showBackground = true)
-@Preview(name = "Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@ComponentPreviews
 @Composable
 private fun AuthMessageBlockPreview() {
     MyApplicationTheme {

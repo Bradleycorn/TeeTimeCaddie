@@ -1,16 +1,13 @@
 package net.bradball.teetimecaddie.android.feature.games.newGame
 
-import android.content.res.Configuration
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -21,6 +18,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
@@ -54,6 +53,7 @@ import net.bradball.teetimecaddie.android.ui.common.forms.TtcTextField
 import net.bradball.teetimecaddie.android.ui.common.forms.TtcTextFieldDefaults
 import net.bradball.teetimecaddie.android.ui.common.forms.filters.PhoneVisualTransformation
 import net.bradball.teetimecaddie.android.ui.common.icons.TtcIcons
+import net.bradball.teetimecaddie.android.ui.common.preview.ComponentPreviews
 import net.bradball.teetimecaddie.android.ui.common.sheets.TtcBottomSheet
 import net.bradball.teetimecaddie.android.ui.common.text.stringResource
 import net.bradball.teetimecaddie.core.models.NewInvitee
@@ -85,8 +85,6 @@ fun AddPlayersSheet(
         title = stringResource(GMR.strings.add_players_title.resourceId),
         onDismissRequest = { if (adding) onAddChosen() else onDismiss() },
         contentPadding = PaddingValues(0.dp),
-        // No ✕ (design criterion 11). The spacer keeps the header the height it has with one.
-        action = { Spacer(Modifier.height(AddPlayersSheetDefaults.HeaderActionHeight)) },
     ) { dismiss ->
         AddPlayersSheetBody(
             uiState = uiState,
@@ -276,7 +274,7 @@ private fun Tray(
 ) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shape = MaterialTheme.shapes.large.copy(bottomStart = ZeroCornerSize, bottomEnd = ZeroCornerSize),
+        shape = AddPlayersSheetDefaults.TrayShape,
     ) {
         Column(
             modifier = Modifier
@@ -347,9 +345,12 @@ private fun ChosenPlayerChip(
 }
 
 private object AddPlayersSheetDefaults {
+    /** The tray's shape: [Shapes.large] on the top corners only, where it meets the list above. */
+    val TrayShape: Shape
+        @Composable get() = MaterialTheme.shapes.large.copy(bottomStart = ZeroCornerSize, bottomEnd = ZeroCornerSize)
+
     /** The design's sheet takes about 88% of the screen's height. */
     const val HeightFraction = 0.88f
-    val HeaderActionHeight = 48.dp
     val BodyPadding = PaddingValues(start = 16.dp, top = 4.dp, end = 16.dp, bottom = 16.dp)
     val ContactsRowPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
     val ContactsIconPadding = 9.dp
@@ -369,8 +370,7 @@ private object AddPlayersSheetDefaults {
 // `ModalBottomSheet` draws in its own window, which previews never rasterize (see `TtcBottomSheet`),
 // so these preview the body on its own.
 
-@Preview(name = "Light", showBackground = true)
-@Preview(name = "Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@ComponentPreviews
 @Composable
 private fun AddPlayersSheetBodyPreview() {
     MyApplicationTheme {

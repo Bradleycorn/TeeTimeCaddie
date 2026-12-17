@@ -64,7 +64,7 @@ fun AnimatedLoadingScrim(isVisible: Boolean = true) {
 
 @Preview(showBackground = true, showSystemUi = false)
 @Composable
-fun PreviewFullScreenLoadingSpinner() {
+private fun PreviewFullScreenLoadingSpinner() {
     MyApplicationTheme {
         AnimatedLoadingScrim()
     }

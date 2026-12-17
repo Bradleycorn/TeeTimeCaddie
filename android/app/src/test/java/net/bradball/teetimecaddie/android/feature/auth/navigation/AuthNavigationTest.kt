@@ -2,7 +2,6 @@ package net.bradball.teetimecaddie.android.feature.auth.navigation
 
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.snapshots.SnapshotStateList
-import androidx.navigation3.runtime.NavKey
 import net.bradball.teetimecaddie.android.ui.navigation.BasicNavigator
 import net.bradball.teetimecaddie.android.ui.navigation.Navigator
 import net.bradball.teetimecaddie.android.ui.navigation.TtcNavKey
@@ -42,9 +41,9 @@ class AuthNavigationTest {
         assertEquals(listOf(LoginDestination), navigator.backStack.toList())
     }
 
-    private class RecordingNavigator(vararg start: NavKey) : Navigator {
-        override val backStack: SnapshotStateList<NavKey> = mutableStateListOf(*start)
-        override val currentDestination: NavKey? get() = backStack.lastOrNull()
+    private class RecordingNavigator(vararg start: TtcNavKey) : Navigator {
+        override val backStack: SnapshotStateList<TtcNavKey> = mutableStateListOf(*start)
+        override val currentDestination: TtcNavKey? get() = backStack.lastOrNull()
         var navigations = 0
             private set
 

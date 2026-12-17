@@ -7,6 +7,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
@@ -27,8 +28,8 @@ import net.bradball.teetimecaddie.session.SessionState
  *
  * This is the signed-out half of [TeeTimeCaddieApp]. Auth gets its own navigator rather than a tab
  * in [NavBarNavDisplay]'s: it is the alternative to the app, not a section of it, and keeping its
- * stack separate is what stops signing out from leaving a credentials screen stacked on top of a
- * stale tee-times history.
+ * stack separate is what stops signing out from leaving a credentials screen stacked on top of the
+ * signed-out player's Games history.
  *
  * Each entry keeps its own `ViewModelStore`, courtesy of the decorator, so popping back from the
  * profile step to the credentials screen **restores the typed email for free** — `LoginViewModel`
@@ -62,7 +63,7 @@ fun AuthNavDisplay(sessionState: SessionState, modifier: Modifier = Modifier) {
         backStack = navigator.backStack,
         modifier = modifier,
         onBack = { navigator.goBack() },
-        entryProvider = entryProvider {
+        entryProvider = entryProvider<NavKey> {
             authEntries(
                 onCreateAccount = navigator::navigateToCreateAccount,
                 onBack = navigator::goBack,

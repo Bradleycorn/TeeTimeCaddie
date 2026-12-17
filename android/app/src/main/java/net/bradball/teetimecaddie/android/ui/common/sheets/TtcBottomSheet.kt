@@ -1,6 +1,5 @@
 package net.bradball.teetimecaddie.android.ui.common.sheets
 
-import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,11 +8,10 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
@@ -25,14 +23,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import net.bradball.teetimecaddie.android.theme.MyApplicationTheme
-import net.bradball.teetimecaddie.android.ui.common.icons.TtcIcons
-import net.bradball.teetimecaddie.core.models.GR
+import net.bradball.teetimecaddie.android.ui.common.preview.ComponentPreviews
 
 /**
  * A modal bottom sheet from the Fairway Morning design system.
@@ -40,8 +36,7 @@ import net.bradball.teetimecaddie.core.models.GR
  * Wraps Material 3's [ModalBottomSheet] in the design's sheet:
  * - a `surfaceContainerLow` container, rounded on top only
  * - an `outlineVariant` drag handle
- * - a header row with a [title] and, at its end, either the caller's [action] or a ✕ that closes
- *   the sheet
+ * - a header row with a [title] and, at its end, the caller's [action] if there is one
  *
  * The sheet always opens fully expanded and skips the half-open state, as the design does. A short
  * sheet sizes itself to its content; a long one, such as a list, fills the screen and scrolls.
@@ -50,26 +45,31 @@ import net.bradball.teetimecaddie.core.models.GR
  * ```kotlin
  * var showSheet by remember { mutableStateOf(false) }
  * if (showSheet) {
- *     TtcBottomSheet(title = "Find your golf buddies", onDismissRequest = { showSheet = false }) { dismiss ->
+ *     TtcBottomSheet(
+ *         title = "Sheet title",
+ *         onDismissRequest = { showSheet = false },
+ *         action = { dismiss -> TtcBottomSheetCloseButton(onClick = dismiss) },
+ *     ) { dismiss ->
  *         Text("…")
- *         TtcButton(onClick = dismiss) { Text("Not now") }
+ *         TtcButton(text = "Done", onClick = dismiss)
  *     }
  * }
  * ```
  *
  * [action] and [content] each receive a `dismiss` function. Call it to close the sheet from a
  * button: it slides the sheet away first and then calls [onDismissRequest], which is how dragging
- * down, tapping the scrim and the ✕ close it too. Calling [onDismissRequest] directly would remove
- * the sheet without its exit animation.
+ * down and tapping the scrim close it too. Calling [onDismissRequest] directly would remove the
+ * sheet without its exit animation.
  *
  * @param title The sheet's title.
  * @param onDismissRequest Called once the sheet has closed, by any route. Stop showing it here.
  * @param modifier Modifier for the sheet.
  * @param sheetState The sheet's state. Defaults to one that skips the half-open state.
  * @param contentPadding Padding around [content]. Defaults to the design's sheet body inset.
- * @param action Replaces the ✕ at the end of the header, e.g. the picker's "Done (3)". It is placed
- *   in the header's row, after the title. A sheet with an action has no ✕; it closes by dragging
- *   down, tapping outside, or through [action] itself.
+ * @param action What ends the header row, after the title. Pass [TtcBottomSheetCloseButton] for the
+ *   design's ✕, or any other control. With none, the header shows only the title, at the same
+ *   height ([TtcBottomSheetDefaults.HeaderMinHeight]); the sheet then closes by dragging down,
+ *   tapping outside, or through its [content].
  * @param content The sheet's body, below the header.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -101,9 +101,7 @@ fun TtcBottomSheet(
         TtcBottomSheetBody(
             title = title,
             contentPadding = contentPadding,
-            trailingContent = {
-                if (action != null) action(dismiss) else CloseButton(onClick = dismiss)
-            },
+            trailingContent = if (action != null) { { action(dismiss) } } else null,
             content = { content(dismiss) },
         )
     }
@@ -112,21 +110,22 @@ fun TtcBottomSheet(
 /**
  * Everything inside the sheet below the drag handle: the header row, then the content.
  *
- * @param trailingContent What ends the header row, after the title — already resolved to the
- *   caller's action or the ✕.
+ * @param trailingContent What ends the header row, after the title, or null for nothing. The row is
+ *   at least [TtcBottomSheetDefaults.HeaderMinHeight] tall either way.
  */
 @Composable
 private fun TtcBottomSheetBody(
     title: String,
     contentPadding: PaddingValues,
-    trailingContent: @Composable RowScope.() -> Unit,
+    trailingContent: (@Composable RowScope.() -> Unit)?,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(TtcBottomSheetDefaults.HeaderPadding),
+                .padding(TtcBottomSheetDefaults.HeaderPadding)
+                .heightIn(min = TtcBottomSheetDefaults.HeaderMinHeight),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -135,24 +134,13 @@ private fun TtcBottomSheetBody(
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.weight(1f),
             )
-            trailingContent()
+            trailingContent?.invoke(this)
         }
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(contentPadding),
             content = content,
-        )
-    }
-}
-
-@Composable
-private fun CloseButton(onClick: () -> Unit) {
-    IconButton(onClick = onClick) {
-        Icon(
-            painter = TtcIcons.CLOSE.painter,
-            contentDescription = stringResource(GR.strings.close.resourceId),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
@@ -167,7 +155,7 @@ private fun CloseButton(onClick: () -> Unit) {
 @Composable
 private fun BottomSheetPreviewScaffold(
     title: String,
-    trailingContent: @Composable RowScope.() -> Unit = { CloseButton(onClick = {}) },
+    trailingContent: (@Composable RowScope.() -> Unit)?,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
@@ -185,18 +173,25 @@ private fun BottomSheetPreviewScaffold(
     }
 }
 
-@Preview(name = "Light", showBackground = true)
-@Preview(name = "Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun PreviewSheetText() {
+    Text(
+        text = "Sheet content sits below the header, inset by the design's sheet padding.",
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 8.dp),
+    )
+}
+
+@ComponentPreviews
 @Composable
 private fun TtcBottomSheetPreview() {
     MyApplicationTheme {
-        BottomSheetPreviewScaffold(title = "Sheet title") {
-            Text(
-                text = "Sheet content sits below the header, inset by the design's sheet padding.",
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 8.dp),
-            )
+        BottomSheetPreviewScaffold(
+            title = "Sheet title",
+            trailingContent = { TtcBottomSheetCloseButton(onClick = {}) },
+        ) {
+            PreviewSheetText()
         }
     }
 }
@@ -207,13 +202,23 @@ private fun TtcBottomSheetActionPreview() {
     MyApplicationTheme {
         BottomSheetPreviewScaffold(
             title = "Sheet title",
-            trailingContent = { TextButton(onClick = {}) { Text("Done (2)", fontWeight = FontWeight.SemiBold) } },
+            trailingContent = { TextButton(onClick = {}) { Text("Done", fontWeight = FontWeight.SemiBold) } },
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 repeat(3) {
                     Text("Row ${it + 1}", modifier = Modifier.padding(horizontal = 8.dp))
                 }
             }
+        }
+    }
+}
+
+@Preview(name = "No action", showBackground = true)
+@Composable
+private fun TtcBottomSheetNoActionPreview() {
+    MyApplicationTheme {
+        BottomSheetPreviewScaffold(title = "Sheet title", trailingContent = null) {
+            PreviewSheetText()
         }
     }
 }

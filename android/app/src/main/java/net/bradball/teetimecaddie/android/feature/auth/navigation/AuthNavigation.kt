@@ -27,8 +27,8 @@ data object LoginDestination : TtcNavKey
  * Reached once the Firebase account exists, so the session is already authenticated and the app is
  * in [SessionState.ProfileIncomplete].
  *
- * The key carries the **email only** — never the password. A nav key is `Hashable`, serialized into
- * saved state and written to disk; a password has no business in it. The email is here because the
+ * The key carries the **email only** — never the password. A nav key is serialized into saved
+ * state, which can be written to disk; a password has no business in it. The email is here because the
  * screen displays it, and because it is what a restored `ProfileIncomplete` session has to hand.
  */
 @Serializable

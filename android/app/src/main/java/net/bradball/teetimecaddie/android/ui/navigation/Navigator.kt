@@ -1,7 +1,6 @@
 package net.bradball.teetimecaddie.android.ui.navigation
 
 import androidx.compose.runtime.snapshots.SnapshotStateList
-import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.ui.NavDisplay
 
 /**
@@ -86,7 +85,7 @@ import androidx.navigation3.ui.NavDisplay
  * data object LoginDestination: TtcNavKey
  *
  * @Serializable
- * data class TeeTimeDetailDestination(val teeTimeId: String): TtcNavKey
+ * data class GameDetailsDestination(val gameId: String): TtcNavKey
  * ```
  *
  * ## State Persistence
@@ -109,10 +108,10 @@ interface Navigator {
      * A [SnapshotStateList] so [NavDisplay] recomposes as it changes. Never empty — an empty stack
      * has nothing to render, so implementations guarantee at least one entry.
      */
-    val backStack: SnapshotStateList<NavKey>
+    val backStack: SnapshotStateList<TtcNavKey>
 
     /** The entry currently on screen: the top of [backStack]. */
-    val currentDestination: NavKey?
+    val currentDestination: TtcNavKey?
 
     /**
      * Navigates to [destination].

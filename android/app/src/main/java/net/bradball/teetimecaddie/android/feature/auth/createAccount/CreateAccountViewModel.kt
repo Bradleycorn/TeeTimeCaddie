@@ -24,7 +24,6 @@ import net.bradball.teetimecaddie.core.models.exceptions.TeeTimeCaddieException
 import net.bradball.teetimecaddie.features.players.PlayerErrors
 import net.bradball.teetimecaddie.features.players.PlayerException
 import net.bradball.teetimecaddie.session.SessionManager
-import javax.inject.Inject
 
 /**
  * State of the profile step of creating an account.
